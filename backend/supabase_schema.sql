@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   full_name    TEXT NOT NULL DEFAULT '',
   email        TEXT UNIQUE,
   phone        TEXT,
-  role         TEXT NOT NULL DEFAULT 'Patient' CHECK (role IN ('Patient','Doctor','Nurse','Ambulance Driver','Admin')),
+  role         TEXT NOT NULL DEFAULT 'Patient' CHECK (role IN ('Patient','Family','Doctor','Nurse','Ambulance Driver','Admin')),
   avatar_url   TEXT,
   date_of_birth DATE,
   gender       TEXT,

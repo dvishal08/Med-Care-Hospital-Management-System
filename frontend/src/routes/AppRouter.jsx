@@ -44,25 +44,27 @@ import MyPatients from '../pages/family/MyPatients';
 import FamilyPrescriptions from '../pages/family/FamilyPrescriptions';
 import ScanForMedPage from '../pages/scanForMed/ScanForMedPage';
 
+const ROLE_DASHBOARD = {
+  Patient: '/dashboard',
+  Doctor: '/doctor/dashboard',
+  Nurse: '/nurse/dashboard',
+  'Ambulance Driver': '/driver/dashboard',
+  Driver: '/driver/dashboard',
+  Admin: '/admin/dashboard',
+  Family: '/family/dashboard',
+};
+
 // Protected Route Wrapper
 const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { isAuthenticated, role } = useAuthStore();
+  const { isAuthenticated, token, role } = useAuthStore();
+  const normalizedRole = role === 'Driver' ? 'Ambulance Driver' : role;
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !token || !normalizedRole) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    // Redirect to their respective dashboard if they try to access unauthorized role route
-    switch(role) {
-      case 'Patient': return <Navigate to="/dashboard" replace />;
-      case 'Doctor': return <Navigate to="/doctor/dashboard" replace />;
-      case 'Nurse': return <Navigate to="/nurse/dashboard" replace />;
-      case 'Ambulance Driver': return <Navigate to="/driver/dashboard" replace />;
-      case 'Admin': return <Navigate to="/admin/dashboard" replace />;
-      case 'Family': return <Navigate to="/family/dashboard" replace />;
-      default: return <Navigate to="/login" replace />;
-    }
+  if (allowedRoles && !allowedRoles.includes(normalizedRole)) {
+    return <Navigate to={ROLE_DASHBOARD[normalizedRole] || '/login'} replace />;
   }
 
   return children;
@@ -82,7 +84,9 @@ const PlaceholderPage = ({ title }) => (
 );
 
 const AppRouter = () => {
-  const { isAuthenticated, role } = useAuthStore();
+  const { isAuthenticated, token, role } = useAuthStore();
+  const normalizedRole = role === 'Driver' ? 'Ambulance Driver' : role;
+  const hasValidSession = Boolean(isAuthenticated && token && normalizedRole);
 
   return (
     <BrowserRouter>
@@ -91,14 +95,8 @@ const AppRouter = () => {
         <Route 
           path="/" 
           element={
-            isAuthenticated ? (
-              <Navigate to={
-                role === 'Doctor' ? '/doctor/dashboard' :
-                role === 'Nurse' ? '/nurse/dashboard' :
-                role === 'Ambulance Driver' ? '/driver/dashboard' :
-                role === 'Admin' ? '/admin/dashboard' : 
-                role === 'Family' ? '/family/dashboard' : '/dashboard'
-              } replace />
+            hasValidSession ? (
+              <Navigate to={ROLE_DASHBOARD[normalizedRole] || '/dashboard'} replace />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -108,7 +106,7 @@ const AppRouter = () => {
         {/* Auth Routes */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<PlaceholderPage title="Register" />} />
+          <Route path="/register" element={<LoginPage initialRegister />} />
           <Route path="/forgot-password" element={<PlaceholderPage title="Forgot Password" />} />
         </Route>
 

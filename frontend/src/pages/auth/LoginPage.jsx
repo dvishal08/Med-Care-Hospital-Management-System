@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuthStore } from '../../store/authStore';
@@ -7,15 +7,14 @@ import api from '../../lib/axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   HeartPulse, Stethoscope, Activity, Ambulance, Shield, Mail, 
-  Lock, ArrowRight, ArrowLeft, Eye, EyeOff, Loader2, CheckCircle2, 
-  Phone, Key, Building2, Users, Search, Building, Check, Sparkles, Scan
+  Lock, ArrowRight, ArrowLeft, Eye, EyeOff, Loader2, AlertCircle, 
+  Phone, Building2, Users, Search, Building, Check, Scan
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { findMockUserByEmail, getDemoCredentialsForRole } from '../../lib/mockAuth';
 import ElectricBorder from '../../components/ui/ElectricBorder';
 
-// Mock Hospitals List
-const MOCK_HOSPITALS = [
+// Hospitals Directory
+const HOSPITALS_LIST = [
   { id: 'hosp-1', name: 'Apollo Multispecialty Hospital', city: 'Chennai', beds: '500+ Beds' },
   { id: 'hosp-2', name: 'Fortis Healthcare Center', city: 'Bengaluru', beds: '350+ Beds' },
   { id: 'hosp-3', name: 'Medcare City Central Hospital', city: 'Coimbatore', beds: '600+ Beds' },
@@ -41,80 +40,116 @@ const REDIRECT = {
   Admin: '/admin/dashboard',
 };
 
-const LoginPage = () => {
+const normalizeRole = (role) => {
+  if (!role) return null;
+  if (role === 'Driver' || role === 'Ambulance Driver') return 'Ambulance Driver';
+  return role;
+};
+
+const LoginPage = ({ initialRegister = false }) => {
   // Navigation Steps: 'PILLARS' -> 'PATIENT_SUB' -> 'HOSPITAL_SELECT' -> 'STAFF_SUB' -> 'LOGIN_FORM'
   const [currentStep, setCurrentStep] = useState('PILLARS');
   const [selectedPillar, setSelectedPillar] = useState(null); // 'PATIENT' | 'HOSPITAL' | 'ADMIN'
-  const [selectedHospital, setSelectedHospital] = useState(MOCK_HOSPITALS[0]);
+  const [selectedHospital, setSelectedHospital] = useState(HOSPITALS_LIST[0]);
   const [hospitalSearch, setHospitalSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState(null);
   
   const [showPass, setShowPass] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isRegister, setIsRegister] = useState(false);
+  const [isRegister, setIsRegister] = useState(initialRegister);
+  const [authError, setAuthError] = useState('');
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm();
   const navigate = useNavigate();
-  const login = useAuthStore(s => s.login);
-
-  const demoCreds = getDemoCredentialsForRole(selectedRole);
-
-  const handleUseDemoCreds = () => {
-    if (demoCreds) {
-      setValue('email', demoCreds.email);
-      setValue('password', demoCreds.password);
-      toast.success(`Loaded ${selectedRole} demo credentials`);
-    }
-  };
+  const { login, isAuthenticated, token, role: currentRole } = useAuthStore();
 
   useEffect(() => {
+    setIsRegister(initialRegister);
+  }, [initialRegister]);
+
+  // Redirect already-authenticated users to their dashboard
+  useEffect(() => {
+    const hasOAuthHash = typeof window !== 'undefined' &&
+      (window.location.hash.includes('access_token') || window.location.search.includes('code='));
+    if (isAuthenticated && token && currentRole && !hasOAuthHash) {
+      navigate(REDIRECT[normalizeRole(currentRole)] || '/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, token, currentRole, navigate]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     const checkOAuthCallback = async () => {
+      const hasOAuthParams = typeof window !== 'undefined' &&
+        (window.location.hash.includes('access_token') ||
+         window.location.search.includes('code=') ||
+         Boolean(localStorage.getItem('google_auth_role')));
+
+      if (!hasOAuthParams) return;
+
       try {
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) throw error;
         
-        if (session) {
+        if (session?.access_token) {
           setIsLoading(true);
+          setAuthError('');
           const savedRole = localStorage.getItem('google_auth_role');
           
           const res = await api.post('/auth/google-sync', {
             token: session.access_token,
+            refresh_token: session.refresh_token,
             role: savedRole
           });
           
-          if (res.data.success) {
-            const dbRole = res.data.profile?.role || savedRole || 'Patient';
-            login(res.data.user, res.data.session.access_token, dbRole, res.data.profile);
+          if (res.data?.success && res.data?.session?.access_token) {
+            const dbRole = normalizeRole(res.data.profile?.role || savedRole || 'Patient');
+            login(
+              res.data.user,
+              res.data.session.access_token,
+              dbRole,
+              res.data.profile,
+              res.data.session.refresh_token || session.refresh_token || null
+            );
             toast.success(`Signed in as ${dbRole}`);
-            
             localStorage.removeItem('google_auth_role');
-            await supabase.auth.signOut();
-            navigate(REDIRECT[dbRole] || '/dashboard');
+            navigate(REDIRECT[dbRole] || '/dashboard', { replace: true });
+          } else {
+            throw new Error(res.data?.error || 'Google authentication sync failed.');
           }
         }
       } catch (err) {
         console.error('Google Auth sync failed:', err);
         const errMsg = err.response?.data?.error || err.message || 'Google authentication sync failed.';
+        setAuthError(errMsg);
         toast.error(errMsg);
         localStorage.removeItem('google_auth_role');
-        await supabase.auth.signOut();
+        await supabase.auth.signOut().catch(() => {});
       } finally {
         setIsLoading(false);
       }
     };
 
     checkOAuthCallback();
-  }, []);
+  }, [login, navigate]);
 
   const handleGoogleSignIn = async () => {
+    setAuthError('');
+    if (!selectedRole) {
+      const msg = 'Please select a role first.';
+      setAuthError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!isSupabaseConfigured) {
+      const msg = 'Google Sign-In is unavailable until VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are configured.';
+      setAuthError(msg);
+      toast.error(msg);
+      return;
+    }
+
     setIsLoading(true);
     try {
-      if (!selectedRole) {
-        toast.error('Please select a role first.');
-        setIsLoading(false);
-        return;
-      }
-      
       localStorage.setItem('google_auth_role', selectedRole);
       
       const { error } = await supabase.auth.signInWithOAuth({
@@ -125,84 +160,95 @@ const LoginPage = () => {
       });
       if (error) throw error;
     } catch (err) {
-      toast.error(err.message || 'Google Auth initiation failed.');
+      const msg = err.message || 'Google Auth initiation failed.';
+      setAuthError(msg);
+      toast.error(msg);
+      localStorage.removeItem('google_auth_role');
       setIsLoading(false);
     }
   };
 
   const onSubmit = async (data) => {
+    setAuthError('');
+    if (!selectedRole) {
+      const msg = 'Please select your portal role first.';
+      setAuthError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    const email = (data.email || '').trim().toLowerCase();
+    const password = data.password || '';
+
     setIsLoading(true);
     try {
       if (isRegister) {
-        try {
-          await api.post('/auth/register', { 
-            email: data.email, 
-            password: data.password, 
-            full_name: data.full_name, 
-            phone: data.phone,
-            role: selectedRole,
-            specialty: data.specialty,
-            hospital_name: selectedHospital?.name
-          });
-        } catch (e) {
-          // Silent fallback for registration when API is offline
+        const res = await api.post('/auth/register', { 
+          email, 
+          password, 
+          full_name: (data.full_name || '').trim(), 
+          phone: (data.phone || '').trim(),
+          role: selectedRole,
+          specialty: data.specialty,
+          hospital_name: selectedHospital?.name
+        });
+
+        if (!res.data?.success) {
+          throw new Error(res.data?.error || 'Registration failed. Please try again.');
         }
+
         toast.success('Registration successful! Please sign in.');
         setIsRegister(false);
+        setValue('email', email);
+        setValue('password', '');
       } else {
-        // 1. Check if email belongs to development mock user
-        const mockUser = findMockUserByEmail(data.email);
-        if (mockUser) {
-          if (mockUser.password !== data.password) {
-            toast.error('Invalid email or password.');
-            setIsLoading(false);
-            return;
-          }
-          const targetRole = (selectedRole === 'Driver' || selectedRole === 'Ambulance Driver') ? 'Ambulance Driver' : selectedRole;
-          if (mockUser.role !== targetRole) {
-            toast.error('Please use the credentials for the selected role.');
-            setIsLoading(false);
-            return;
-          }
+        const targetRole = normalizeRole(selectedRole);
+        const res = await api.post('/auth/login', {
+          email,
+          password,
+          role: targetRole
+        });
 
-          // Mock login success
-          login(mockUser.user, 'dev-mock-jwt-token', mockUser.role, { ...mockUser.profile, hospital_name: selectedHospital?.name });
-          toast.success(`Signed in as ${mockUser.role}`);
-          navigate(REDIRECT[mockUser.role] || '/dashboard');
-          setIsLoading(false);
+        if (!res.data?.success || !res.data?.session?.access_token || !res.data?.user) {
+          throw new Error(res.data?.error || 'Invalid email or password.');
+        }
+
+        const dbRole = normalizeRole(res.data.profile?.role || res.data.user?.user_metadata?.role || targetRole);
+        if (res.data.profile?.role && normalizeRole(res.data.profile.role) !== targetRole) {
+          const msg = `This account is registered as ${dbRole}. Please sign in through the ${dbRole} portal.`;
+          setAuthError(msg);
+          toast.error(msg);
           return;
         }
 
-        // 2. Fallback to API login for custom production database users
-        try {
-          const res = await api.post('/auth/login', {
-            email: data.email,
-            password: data.password
-          });
-          if (res.data.success) {
-            const dbRole = res.data.profile?.role || selectedRole;
-            const targetRole = (selectedRole === 'Driver' || selectedRole === 'Ambulance Driver') ? 'Ambulance Driver' : selectedRole;
-            if (res.data.profile?.role && res.data.profile.role !== targetRole) {
-              toast.error('Please use the credentials for the selected role.');
-              setIsLoading(false);
-              return;
-            }
-            login(res.data.user, res.data.session.access_token, dbRole, res.data.profile);
-            toast.success(`Signed in as ${dbRole}`);
-            navigate(REDIRECT[dbRole] || '/dashboard');
-          }
-        } catch (err) {
-          toast.error(err.response?.data?.error || 'Invalid email or password.');
-        }
+        const profileWithHospital = selectedPillar === 'HOSPITAL' && selectedHospital?.name
+          ? { ...res.data.profile, hospital_name: res.data.profile?.hospital_name || selectedHospital.name }
+          : res.data.profile;
+
+        login(
+          res.data.user,
+          res.data.session.access_token,
+          dbRole,
+          profileWithHospital,
+          res.data.session.refresh_token || null
+        );
+        toast.success(`Signed in as ${dbRole}`);
+        navigate(REDIRECT[dbRole] || '/dashboard', { replace: true });
       }
     } catch (err) {
-      toast.error(err.message || 'Authentication failed.');
+      const serverMsg = err.response?.data?.error;
+      const fallbackMsg = err.code === 'ERR_NETWORK'
+        ? 'Cannot reach the authentication server. Please check your connection or backend deployment.'
+        : (err.message || (isRegister ? 'Registration failed.' : 'Invalid email or password.'));
+      const finalMsg = serverMsg || fallbackMsg;
+      setAuthError(finalMsg);
+      toast.error(finalMsg);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const filteredHospitals = MOCK_HOSPITALS.filter(h => 
+  const filteredHospitals = HOSPITALS_LIST.filter(h => 
     h.name.toLowerCase().includes(hospitalSearch.toLowerCase()) ||
     h.city.toLowerCase().includes(hospitalSearch.toLowerCase())
   );
@@ -484,7 +530,10 @@ const LoginPage = () => {
             {/* Header with Back Button */}
             <div className="flex items-center gap-3.5 mb-6">
               <button 
+                type="button"
                 onClick={() => {
+                  setAuthError('');
+                  reset();
                   if (selectedPillar === 'HOSPITAL') setCurrentStep('STAFF_SUB');
                   else if (selectedPillar === 'PATIENT') setCurrentStep('PATIENT_SUB');
                   else setCurrentStep('PILLARS');
@@ -508,7 +557,14 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {authError && (
+              <div role="alert" className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium flex items-start gap-2.5">
+                <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
               {/* Full Name (Register only) */}
               {isRegister && (
                 <div>
@@ -529,6 +585,7 @@ const LoginPage = () => {
                     <option value="">Select Specialty</option>
                     <option value="Cardiologist">Cardiologist</option>
                     <option value="Dermatologist">Dermatologist</option>
+                    <option value="Gynecologist">Gynecologist</option>
                     <option value="Neurologist">Neurologist</option>
                     <option value="Pediatrician">Pediatrician</option>
                     <option value="General Physician">General Physician</option>
@@ -543,7 +600,16 @@ const LoginPage = () => {
                 <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email address</label>
                 <div className="relative">
                   <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
-                  <input type="email" placeholder="you@medcare.com" {...register('email', { required: 'Email is required' })} className="w-full pl-10 pr-4 py-3 rounded-xl glass-input-crystal text-sm outline-none" />
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@medcare.com"
+                    {...register('email', {
+                      required: 'Email is required',
+                      pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email address' }
+                    })}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl glass-input-crystal text-sm outline-none"
+                  />
                 </div>
                 {errors.email && <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.email.message}</p>}
               </div>
@@ -575,8 +641,18 @@ const LoginPage = () => {
                 </div>
                 <div className="relative">
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
-                  <input type={showPass ? 'text' : 'password'} placeholder="••••••••" {...register('password', { required: 'Password is required' })} className="w-full pl-10 pr-11 py-3 rounded-xl glass-input-crystal text-sm outline-none" />
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    placeholder="••••••••"
+                    {...register('password', {
+                      required: 'Password is required',
+                      minLength: isRegister ? { value: 6, message: 'Password must be at least 6 characters' } : undefined
+                    })}
+                    className="w-full pl-10 pr-11 py-3 rounded-xl glass-input-crystal text-sm outline-none"
+                  />
                   <button type="button" onClick={() => setShowPass(v => !v)}
+                    aria-label={showPass ? 'Hide password' : 'Show password'}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 transition-colors">
                     {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -621,27 +697,23 @@ const LoginPage = () => {
                 Google
               </button>
 
-              {/* Demo Credentials Box */}
-              {!isRegister && demoCreds && (
-                <div className="mt-4 p-3.5 rounded-2xl border border-cyan-500/30 bg-slate-950/70 backdrop-blur-md shadow-lg">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                      <Key size={13} className="text-cyan-400" /> Demo Credentials ({roleObj?.label})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleUseDemoCreds}
-                      className="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 underline underline-offset-2 transition-colors cursor-pointer"
-                    >
-                      Use Demo Credentials
-                    </button>
-                  </div>
-                  <div className="text-xs text-slate-300 font-mono space-y-0.5 select-all">
-                    <p><span className="text-slate-400 font-sans">Email:</span> {demoCreds.email}</p>
-                    <p><span className="text-slate-400 font-sans">Password:</span> {demoCreds.password}</p>
-                  </div>
-                </div>
-              )}
+              {/* Toggle Sign In / Sign Up */}
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError('');
+                    setIsRegister((v) => !v);
+                  }}
+                  className="text-xs text-slate-300 hover:text-cyan-300 transition-colors cursor-pointer"
+                >
+                  {isRegister ? (
+                    <>Already have an account? <span className="font-bold text-cyan-400 underline underline-offset-2">Sign In</span></>
+                  ) : (
+                    <>Don&apos;t have an account? <span className="font-bold text-cyan-400 underline underline-offset-2">Create Account</span></>
+                  )}
+                </button>
+              </div>
             </form>
           </motion.div>
         )}

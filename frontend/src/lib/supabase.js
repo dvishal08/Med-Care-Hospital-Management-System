@@ -1,20 +1,42 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder-url.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key'
+const rawSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim()
+const rawSupabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const isSupabaseConfigured = Boolean(
+  rawSupabaseUrl &&
+  rawSupabaseAnonKey &&
+  !rawSupabaseUrl.includes('placeholder') &&
+  !rawSupabaseAnonKey.includes('placeholder')
+)
 
-// Pre-load session from local storage if it exists to ensure real-time subscriptions have correct RLS permissions immediately
-if (typeof window !== 'undefined' && window.localStorage) {
+const supabaseUrl = isSupabaseConfigured ? rawSupabaseUrl : 'https://placeholder-url.supabase.co'
+const supabaseAnonKey = isSupabaseConfigured ? rawSupabaseAnonKey : 'placeholder-anon-key'
+
+const client = createClient(supabaseUrl, supabaseAnonKey)
+
+if (!isSupabaseConfigured) {
+  const noopChannel = {
+    on() { return this },
+    subscribe() { return this },
+    unsubscribe() { return Promise.resolve('ok') },
+  }
+  client.channel = () => noopChannel
+  client.removeChannel = () => Promise.resolve('ok')
+}
+
+export const supabase = client
+
+// Pre-load session from local storage only when Supabase is properly configured and both tokens exist
+if (isSupabaseConfigured && typeof window !== 'undefined' && window.localStorage) {
   try {
     const hasStorage = window.localStorage.getItem('thani-auth-storage');
     if (hasStorage) {
       const parsed = JSON.parse(hasStorage);
       const token = parsed.state?.token;
-      if (token && !token.startsWith('dev-mock') && token !== 'placeholder-token') {
-        supabase.auth.setSession({ access_token: token, refresh_token: token })
-          .then(() => console.log('Supabase session pre-loaded successfully'))
+      const refreshToken = parsed.state?.refreshToken;
+      if (token && refreshToken && !token.startsWith('dev-mock') && token !== 'placeholder-token') {
+        supabase.auth.setSession({ access_token: token, refresh_token: refreshToken })
           .catch(err => console.error('Failed to pre-load supabase session:', err));
       }
     }

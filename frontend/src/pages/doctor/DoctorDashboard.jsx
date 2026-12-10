@@ -85,8 +85,9 @@ const DoctorDashboard = () => {
 
   useEffect(() => {
     const checkProfile = async () => {
+      if (!user?.id) return;
       try {
-        const res = await api.get(`/doctors/${user?.id}`);
+        const res = await api.get(`/doctors/${user.id}`);
         if (!res.data.doctor || !res.data.doctor.specialty) {
           setIsProfileComplete(false);
         }

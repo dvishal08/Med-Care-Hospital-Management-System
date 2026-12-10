@@ -2,7 +2,7 @@ import React from 'react';
 
 const AnimatedBackground = () => {
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#f8fafc] dark:bg-[#060913] transition-colors duration-300">
+    <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[#f8fafc] dark:bg-[#060913] transition-colors duration-300">
       {/* Radial Gradient Ambient Glows (Light Blue & Sky) */}
       <div 
         className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] rounded-full blur-[140px] opacity-40 dark:opacity-35 animate-float-pulse"

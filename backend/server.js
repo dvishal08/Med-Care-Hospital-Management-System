@@ -6,12 +6,22 @@ const { createClient } = require('@supabase/supabase-js');
 dotenv.config();
 
 const crypto = require('crypto');
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY ? Buffer.from(process.env.ENCRYPTION_KEY, 'hex') : null;
+const rawEncryptionKey = (process.env.ENCRYPTION_KEY || '').trim();
+const ENCRYPTION_KEY = /^[0-9a-fA-F]{64}$/.test(rawEncryptionKey)
+  ? Buffer.from(rawEncryptionKey, 'hex')
+  : null;
 const ALGORITHM = 'aes-256-cbc';
+let encryptionWarned = false;
 
 function encrypt(text) {
   if (!text) return text;
-  if (!ENCRYPTION_KEY) throw new Error('ENCRYPTION_KEY is not set');
+  if (!ENCRYPTION_KEY) {
+    if (!encryptionWarned) {
+      encryptionWarned = true;
+      console.warn('⚠️ ENCRYPTION_KEY (64-char hex) is not configured; storing note without field-level encryption.');
+    }
+    return text;
+  }
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv(ALGORITHM, ENCRYPTION_KEY, iv);
   let encrypted = cipher.update(text, 'utf8', 'hex');
@@ -21,12 +31,12 @@ function encrypt(text) {
 
 function decrypt(text) {
   if (!text) return text;
-  if (!ENCRYPTION_KEY) throw new Error('ENCRYPTION_KEY is not set');
+  if (!ENCRYPTION_KEY) return text;
   try {
-    const textParts = text.split(':');
-    if (textParts.length !== 2) return text; // If there is no colon, it is likely raw text
-    const iv = Buffer.from(textParts.shift(), 'hex');
-    const encryptedText = Buffer.from(textParts.join(':'), 'hex');
+    const textParts = String(text).split(':');
+    if (textParts.length !== 2 || !/^[0-9a-fA-F]{32}$/.test(textParts[0])) return text;
+    const iv = Buffer.from(textParts[0], 'hex');
+    const encryptedText = Buffer.from(textParts[1], 'hex');
     const decipher = crypto.createDecipheriv(ALGORITHM, ENCRYPTION_KEY, iv);
     let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
@@ -41,9 +51,46 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // ── Supabase Admin Client (bypasses RLS) ──
-const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
+const VALID_ROLES = ['Patient', 'Family', 'Doctor', 'Nurse', 'Ambulance Driver', 'Admin'];
+
+function normalizeRole(role) {
+  if (!role || typeof role !== 'string') return null;
+  const trimmed = role.trim();
+  if (trimmed === 'Driver') return 'Ambulance Driver';
+  const match = VALID_ROLES.find(r => r.toLowerCase() === trimmed.toLowerCase());
+  return match || null;
+}
+
+function isSupabaseConfigured() {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+  return Boolean(
+    url &&
+    serviceKey &&
+    anonKey &&
+    !url.includes('placeholder') &&
+    !serviceKey.includes('placeholder') &&
+    !anonKey.includes('placeholder')
+  );
+}
+
+function isUpstreamNetworkError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err.details || '');
+  const code = err.code || err.cause?.code || '';
+  return (
+    err.status === 0 ||
+    code === 'ENOTFOUND' ||
+    code === 'ECONNREFUSED' ||
+    code === 'ETIMEDOUT' ||
+    /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|network/i.test(msg)
+  );
+}
+
+const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+const supabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
 
 const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
@@ -59,49 +106,94 @@ const supabaseAnon = createClient(
 );
 
 // ── Middleware ──
+const EXTRA_CORS_ORIGINS = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (EXTRA_CORS_ORIGINS.includes(origin)) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
+  return false;
+}
+
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow all origins for Vercel deployment flexibility
-    callback(null, true);
+    if (isAllowedOrigin(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy blocked origin: ${origin}`));
   },
-  credentials: true 
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-User-Id', 'X-User-Role'],
 }));
 app.use(express.json());
 
-// ── Mock Router for instant realistic mock data & dev testing ──
-const mockRouter = require('./mockRouter');
-app.use('/api', (req, res, next) => {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  const userId = req.headers['x-user-id'] || '';
-
-  const isMock = token.startsWith('dev-mock') ||
-                 token === 'placeholder-token' ||
-                 userId.startsWith('mock-') ||
-                 process.env.USE_MOCK_DATA !== 'false';
-
-  if (isMock) {
-    return mockRouter(req, res, next);
-  }
-  next();
-});
-
 // ── JWT Auth Middleware (validates Supabase JWT) ──
 const authenticate = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) return res.status(401).json({ error: 'Missing token' });
-  const token = authHeader.split(' ')[1];
-  const { data: { user }, error } = await supabase.auth.getUser(token);
-  if (error || !user) return res.status(401).json({ error: 'Invalid token' });
-  req.user = user;
-  // Fetch profile for role
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-  req.profile = profile;
-  next();
+  try {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({
+        error: 'Authentication service is not configured. Set SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY.'
+      });
+    }
+
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Missing authentication token' });
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      return res.status(401).json({ error: 'Missing authentication token' });
+    }
+
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({ error: 'Authentication service is temporarily unreachable. Please verify database connectivity.' });
+      }
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    const user = data?.user;
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    req.user = user;
+    req.token = token;
+
+    // Fetch profile for role (fallback to user metadata if row not synced yet)
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    req.profile = profile || {
+      id: user.id,
+      email: user.email,
+      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
+      role: normalizeRole(user.user_metadata?.role) || 'Patient',
+    };
+    next();
+  } catch (err) {
+    if (isUpstreamNetworkError(err)) {
+      return res.status(503).json({ error: 'Authentication service is temporarily unreachable.' });
+    }
+    return res.status(401).json({ error: 'Authentication verification failed' });
+  }
 };
 
 const requireRole = (...roles) => (req, res, next) => {
-  if (!roles.includes(req.profile?.role)) return res.status(403).json({ error: 'Access denied' });
+  const userRole = normalizeRole(req.profile?.role);
+  if (!userRole || !roles.includes(userRole)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
   next();
 };
 
@@ -197,6 +289,49 @@ async function calculateAIHealthScore(patientId) {
 // HEALTH CHECK
 // ══════════════════════════════════════════════
 app.get('/', (req, res) => res.json({ message: 'Medcare Hospital API', status: 'Active', version: '2.0.0' }));
+app.get('/api', (req, res) => res.json({ message: 'Medcare Hospital API', status: 'Active', version: '2.0.0' }));
+
+app.get('/api/health', async (req, res) => {
+  const configured = isSupabaseConfigured();
+  if (!configured && process.env.NODE_ENV !== 'test') {
+    return res.status(503).json({
+      status: 'degraded',
+      database: 'unconfigured',
+      supabaseConfigured: false,
+      error: 'Missing SUPABASE_URL, SUPABASE_ANON_KEY, or SUPABASE_SERVICE_ROLE_KEY environment variables.',
+      timestamp: new Date().toISOString()
+    });
+  }
+
+  try {
+    const { error } = await supabase.from('profiles').select('id').limit(1);
+    if (error) {
+      return res.status(503).json({
+        status: 'degraded',
+        database: 'error',
+        supabaseConfigured: configured,
+        error: isUpstreamNetworkError(error)
+          ? 'Unable to reach Supabase host. Verify SUPABASE_URL is active.'
+          : error.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+    return res.json({
+      status: 'ok',
+      database: 'connected',
+      supabaseConfigured: configured,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    return res.status(503).json({
+      status: 'degraded',
+      database: 'unreachable',
+      supabaseConfigured: configured,
+      error: err.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
 
 // ══════════════════════════════════════════════
 // AUTH ROUTES
@@ -208,73 +343,222 @@ const activeOTPs = new Map();
 // Register
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { email, password, full_name, phone, role = 'Patient', specialty } = req.body;
-    const { data, error } = await supabase.auth.admin.createUser({
-      email, password,
-      email_confirm: true,
-      user_metadata: { full_name, role }
-    });
-    if (error) return res.status(400).json({ error: error.message });
-    
-    // Create record in profiles table
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      email,
-      phone,
-      full_name,
-      role
-    });
-    
-    if (profileError) {
-      console.error('Failed to create profile:', profileError);
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({
+        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY.'
+      });
     }
 
-    // If role is Doctor, create record in doctors table
-    if (role === 'Doctor') {
-      const { error: doctorError } = await supabase.from('doctors').insert({
+    const { email, password, full_name, phone, role = 'Patient', specialty, hospital_name } = req.body || {};
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanName = typeof full_name === 'string' ? full_name.trim() : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+    const normalizedRole = normalizeRole(role);
+
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please provide a valid email address.' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+    }
+    if (!cleanName) {
+      return res.status(400).json({ error: 'Full name is required.' });
+    }
+    if (!normalizedRole) {
+      return res.status(400).json({ error: `Invalid role. Allowed roles: ${VALID_ROLES.join(', ')}` });
+    }
+
+    const { data, error } = await supabase.auth.admin.createUser({
+      email: normalizedEmail,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: cleanName, role: normalizedRole, phone: cleanPhone || null }
+    });
+    if (error) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({ error: 'Unable to reach authentication database. Please verify SUPABASE_URL.' });
+      }
+      const status = /already|exists|registered/i.test(error.message) ? 409 : 400;
+      return res.status(status).json({ error: error.message });
+    }
+
+    // Upsert record in profiles table (safe whether DB trigger exists or not)
+    const profilePayload = {
+      id: data.user.id,
+      email: normalizedEmail,
+      phone: cleanPhone || null,
+      full_name: cleanName,
+      role: normalizedRole
+    };
+    const { data: savedProfile, error: profileError } = await supabase
+      .from('profiles')
+      .upsert(profilePayload, { onConflict: 'id' })
+      .select()
+      .maybeSingle();
+
+    if (profileError) {
+      console.error('Failed to upsert profile:', profileError);
+    }
+
+    // If role is Doctor, upsert record in doctors table
+    if (normalizedRole === 'Doctor') {
+      const { error: doctorError } = await supabase.from('doctors').upsert({
         id: data.user.id,
-        specialty: specialty || 'General',
+        specialty: specialty || 'General Physician',
         experience_years: 0,
-        fee: '0',
-        rating: '5.0',
+        fee: 100,
+        rating: 5.0,
         reviews_count: 0,
         available: true,
-        bio: '...',
-        hospital: 'Medcare Main Hospital'
-      });
+        bio: 'Consultant physician at Medcare Hospital',
+        hospital: hospital_name || 'Medcare Main Hospital'
+      }, { onConflict: 'id' });
       if (doctorError) {
-        console.error('Failed to create doctor record:', doctorError);
+        console.error('Failed to upsert doctor record:', doctorError);
       }
     }
-    
-    res.status(201).json({ success: true, user: data.user });
+
+    res.status(201).json({ success: true, user: data.user, profile: savedProfile || profilePayload });
+  } catch (err) {
+    if (isUpstreamNetworkError(err)) {
+      return res.status(503).json({ error: 'Unable to reach authentication database.' });
+    }
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Login (via Supabase — returns real JWT session tokens for API & RLS)
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({
+        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY in Vercel.'
+      });
+    }
+
+    const { email, password, role: requestedRole } = req.body || {};
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    if (!normalizedEmail || !password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    // Authenticate with real Supabase Auth
+    const { data, error } = await supabaseAnon.auth.signInWithPassword({
+      email: normalizedEmail,
+      password
+    });
+
+    if (error) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({
+          error: 'Authentication database is unreachable. Please verify SUPABASE_URL and network connectivity.'
+        });
+      }
+      return res.status(401).json({ error: error.message || 'Invalid email or password.' });
+    }
+
+    if (!data?.user || !data?.session?.access_token) {
+      return res.status(401).json({ error: 'Authentication did not return a valid session.' });
+    }
+
+    let { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      const inferredRole = normalizeRole(data.user.user_metadata?.role) || normalizeRole(requestedRole) || 'Patient';
+      profile = {
+        id: data.user.id,
+        email: data.user.email,
+        full_name: data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || '',
+        phone: data.user.user_metadata?.phone || null,
+        role: inferredRole
+      };
+      // Ensure profile row exists in DB for downstream role checks
+      await supabase.from('profiles').upsert(profile, { onConflict: 'id' });
+    }
+
+    const normalizedProfileRole = normalizeRole(profile.role) || profile.role;
+    profile = { ...profile, role: normalizedProfileRole };
+
+    if (requestedRole) {
+      const expectedRole = normalizeRole(requestedRole);
+      if (expectedRole && normalizedProfileRole && normalizedProfileRole !== expectedRole) {
+        return res.status(403).json({
+          error: `This account is registered as "${normalizedProfileRole}". Please sign in through the ${normalizedProfileRole} portal.`
+        });
+      }
+    }
+
+    res.json({ success: true, session: data.session, user: data.user, profile });
+  } catch (err) {
+    if (isUpstreamNetworkError(err)) {
+      return res.status(503).json({ error: 'Authentication database is unreachable.' });
+    }
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Refresh Session Token
+app.post('/api/auth/refresh', async (req, res) => {
+  try {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Authentication service is not configured.' });
+    }
+    const { refresh_token } = req.body || {};
+    if (!refresh_token) {
+      return res.status(400).json({ error: 'Refresh token is required.' });
+    }
+
+    const { data, error } = await supabaseAnon.auth.refreshSession({ refresh_token });
+    if (error || !data?.session?.access_token) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({ error: 'Authentication service is unreachable.' });
+      }
+      return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    res.json({
+      success: true,
+      session: data.session,
+      user: data.user,
+      profile: profile || {
+        id: data.user.id,
+        email: data.user.email,
+        full_name: data.user.user_metadata?.full_name || '',
+        role: normalizeRole(data.user.user_metadata?.role) || 'Patient'
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Login (via Supabase — returns session token for RLS)
-app.post('/api/auth/login', async (req, res) => {
+// Logout
+app.post('/api/auth/logout', async (req, res) => {
   try {
-    if (!supabaseAnon) {
-      return res.status(500).json({ error: 'Supabase environment variables are missing on the server. Please configure them in Vercel.' });
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (token && supabase.auth?.admin?.signOut && (isSupabaseConfigured() || process.env.NODE_ENV === 'test')) {
+      try {
+        await supabase.auth.admin.signOut(token);
+      } catch (e) {
+        // Ignore revoke errors if token already expired
+      }
     }
-    const { email, password } = req.body;
-    // Use anon client for user login
-    const { data, error } = await supabaseAnon.auth.signInWithPassword({ email, password });
-    if (error) return res.status(401).json({ error: error.message });
-    let { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
-    if (profileError || !profile) {
-      // Create minimal profile using user metadata
-      profile = {
-        id: data.user.id,
-        email: data.user.email,
-        full_name: data.user.user_metadata?.full_name || '',
-        role: data.user.user_metadata?.role || null
-      };
-    }
-    console.log('Login profile', profile);
-    res.json({ success: true, session: data.session, user: data.user, profile });
+    res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -283,13 +567,22 @@ app.post('/api/auth/login', async (req, res) => {
 // Google Auth Sync (logs in or registers a Google user)
 app.post('/api/auth/google-sync', async (req, res) => {
   try {
-    const { token, role } = req.body;
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({
+        error: 'Supabase environment variables are missing on the server.'
+      });
+    }
+
+    const { token, refresh_token, role } = req.body || {};
     if (!token) return res.status(400).json({ error: 'Token is required' });
 
     // 1. Verify the Supabase token and get the user
     const authRes = await supabase.auth.getUser(token);
     const user = authRes?.data?.user;
     const error = authRes?.error;
+    if (error && isUpstreamNetworkError(error)) {
+      return res.status(503).json({ error: 'Authentication service is unreachable.' });
+    }
     if (error || !user) return res.status(401).json({ error: 'Invalid Google session token' });
 
     // 2. Look up the profile in database
@@ -301,7 +594,8 @@ app.post('/api/auth/google-sync', async (req, res) => {
 
     // 3. If no profile exists, create a new one
     if (!profile) {
-      if (!role) {
+      const normalizedRole = normalizeRole(role);
+      if (!normalizedRole) {
         return res.status(400).json({ error: 'Please select a role first before signing in with Google.' });
       }
 
@@ -311,7 +605,7 @@ app.post('/api/auth/google-sync', async (req, res) => {
           id: user.id,
           email: user.email,
           full_name: user.user_metadata?.full_name || user.email.split('@')[0],
-          role: role,
+          role: normalizedRole,
           avatar_url: user.user_metadata?.avatar_url || null
         })
         .select()
@@ -324,7 +618,7 @@ app.post('/api/auth/google-sync', async (req, res) => {
       profile = newProfile;
 
       // Special case: If role is Doctor, also insert into doctors table
-      if (role === 'Doctor') {
+      if (normalizedRole === 'Doctor') {
         const { error: doctorError } = await supabase.from('doctors').insert({
           id: user.id,
           specialty: 'General Physician',
@@ -342,9 +636,16 @@ app.post('/api/auth/google-sync', async (req, res) => {
       }
     }
 
-    console.log('Google login profile synced:', profile);
-    res.json({ success: true, user, profile, session: { access_token: token } });
+    res.json({
+      success: true,
+      user,
+      profile,
+      session: { access_token: token, refresh_token: refresh_token || null }
+    });
   } catch (err) {
+    if (isUpstreamNetworkError(err)) {
+      return res.status(503).json({ error: 'Authentication service is unreachable.' });
+    }
     res.status(500).json({ error: err.message });
   }
 });
@@ -352,98 +653,119 @@ app.post('/api/auth/google-sync', async (req, res) => {
 // Send OTP via phone and role
 app.post('/api/auth/send-otp', async (req, res) => {
   try {
-    const { phone, role } = req.body;
-    if (!phone || !role) {
-      return res.status(400).json({ error: 'Phone number and role are required' });
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Authentication service is not configured.' });
+    }
+    const { phone, role } = req.body || {};
+    const normalizedRole = normalizeRole(role);
+    if (!phone || !normalizedRole) {
+      return res.status(400).json({ error: 'Phone number and valid role are required' });
     }
 
     // Lookup user in profiles by phone and role
     const { data: profile, error } = await supabase
       .from('profiles')
       .select('*')
-      .eq('phone', phone)
-      .eq('role', role)
+      .eq('phone', phone.trim())
+      .eq('role', normalizedRole)
       .maybeSingle();
 
     if (error) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({ error: 'Database is unreachable.' });
+      }
       return res.status(500).json({ error: error.message });
     }
 
     if (!profile) {
-      return res.status(404).json({ error: `No registered account found with phone number ${phone} as a ${role}` });
+      return res.status(404).json({ error: `No registered account found with phone number ${phone} as a ${normalizedRole}` });
     }
 
-    // Generate a random 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate a cryptographically random 6-digit OTP
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
     // Store in-memory with a 5-minute expiry
-    activeOTPs.set(phone, {
+    activeOTPs.set(phone.trim(), {
       otp,
       expiresAt: Date.now() + 5 * 60 * 1000,
-      email: profile.email
+      email: profile.email,
+      role: normalizedRole
     });
 
-    console.log(`📱 OTP generated for ${phone} (${role}): ${otp}`);
-
-    // Mock sending SMS: return it in response for easy testing and debugging
-    res.json({
+    const responsePayload = {
       success: true,
-      message: `OTP sent to ${phone}`,
-      otp: otp // Return OTP in the response for test automation / simulation!
-    });
+      message: `OTP sent to ${phone}`
+    };
+    if (process.env.NODE_ENV !== 'production') {
+      responsePayload.otp = otp;
+    }
+    res.json(responsePayload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Verify OTP and Login
+// Verify OTP and Login (issues a real Supabase session via magiclink token_hash without hardcoded passwords)
 app.post('/api/auth/verify-otp', async (req, res) => {
   try {
-    const { phone, otp, role } = req.body;
-    if (!phone || !otp || !role) {
-      return res.status(400).json({ error: 'Phone, OTP, and role are required' });
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Authentication service is not configured.' });
+    }
+    const { phone, otp, role } = req.body || {};
+    const normalizedRole = normalizeRole(role);
+    if (!phone || !otp || !normalizedRole) {
+      return res.status(400).json({ error: 'Phone, OTP, and valid role are required' });
     }
 
-    const cached = activeOTPs.get(phone);
+    const cleanPhone = phone.trim();
+    const cached = activeOTPs.get(cleanPhone);
     if (!cached) {
       return res.status(400).json({ error: 'No active OTP request found for this phone number' });
     }
 
     if (Date.now() > cached.expiresAt) {
-      activeOTPs.delete(phone);
+      activeOTPs.delete(cleanPhone);
       return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
     }
 
-    if (cached.otp !== otp) {
+    if (cached.otp !== String(otp).trim() || cached.role !== normalizedRole) {
       return res.status(400).json({ error: 'Invalid OTP code. Please try again.' });
     }
 
     // OTP verified! Clear it.
-    activeOTPs.delete(phone);
+    activeOTPs.delete(cleanPhone);
 
     // Get the user's email from profile
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('*')
-      .eq('phone', phone)
-      .eq('role', role)
-      .single();
+      .eq('phone', cleanPhone)
+      .eq('role', normalizedRole)
+      .maybeSingle();
 
     if (profileError || !profile) {
       return res.status(404).json({ error: 'User profile not found' });
     }
 
-    // Log the user in via Supabase using their email and standard password 'Password123!'
-    const { data, error } = await supabaseAnon.auth.signInWithPassword({
-      email: profile.email,
-      password: 'Password123!'
+    // Generate a real Supabase one-time session without relying on any hardcoded password
+    const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
+      type: 'magiclink',
+      email: profile.email
     });
 
-    if (error) {
-      return res.status(401).json({ error: `Login failed: ${error.message}` });
+    if (linkError || !linkData?.properties?.hashed_token) {
+      return res.status(401).json({ error: `Session generation failed: ${linkError?.message || 'Unable to generate auth link'}` });
     }
 
-    console.log(`✅ User logged in via OTP: ${profile.email} (${role})`);
+    const { data, error } = await supabaseAnon.auth.verifyOtp({
+      token_hash: linkData.properties.hashed_token,
+      type: 'magiclink'
+    });
+
+    if (error || !data?.session) {
+      return res.status(401).json({ error: `Login failed: ${error?.message || 'Unable to verify session'}` });
+    }
+
     res.json({
       success: true,
       session: data.session,
@@ -1945,34 +2267,6 @@ app.post('/api/ai/calculate-health/:patientId', authenticate, async (req, res) =
 });
 
 // ══════════════════════════════════════════════
-// NOTIFICATIONS
-// ══════════════════════════════════════════════
-
-app.get('/api/notifications', authenticate, async (req, res) => {
-  try {
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', req.user.id)
-      .order('created_at', { ascending: false })
-      .limit(20);
-    if (error) return res.status(500).json({ error: error.message });
-    res.json({ notifications: data });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.patch('/api/notifications/:id/read', authenticate, async (req, res) => {
-  try {
-    await supabase.from('notifications').update({ read: true }).eq('id', req.params.id).eq('user_id', req.user.id);
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ══════════════════════════════════════════════
 // PROFILE
 // ══════════════════════════════════════════════
 
@@ -2768,6 +3062,176 @@ app.patch('/api/admin/complaints/:id/resolve', authenticate, requireRole('Admin'
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// ══════════════════════════════════════════════
+// MEDIVERSE (SCAN FOR MED) CLINICAL CATALOG & AI ROUTES
+// ══════════════════════════════════════════════
+app.get('/api/medicines', async (req, res) => {
+  try {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Database is not configured on the server.' });
+    }
+    const q = (req.query.q || req.query.search || '').trim();
+    let query = supabase.from('mediverse_medicines').select('*');
+    if (q) {
+      query = query.or(`name.ilike.%${q}%,genericName.ilike.%${q}%,category.ilike.%${q}%`);
+    }
+    const { data, error } = await query;
+    if (error) {
+      if (isUpstreamNetworkError(error)) {
+        return res.status(503).json({ error: 'Database is unreachable.' });
+      }
+      return res.status(500).json({ error: error.message });
+    }
+    res.json((data || []).map(m => ({ ...m, _id: m.id })));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/medicines/:id', async (req, res) => {
+  try {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Database is not configured on the server.' });
+    }
+    const { data, error } = await supabase.from('mediverse_medicines').select('*').eq('id', req.params.id).maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!data) return res.status(404).json({ error: 'Medicine not found' });
+    res.json({ ...data, _id: data.id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/medicines', authenticate, requireRole('Admin', 'Doctor'), async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('mediverse_medicines').insert(req.body).select().single();
+    if (error) return res.status(400).json({ error: error.message });
+    res.status(201).json({ ...data, _id: data.id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/medicines/:id', authenticate, requireRole('Admin', 'Doctor'), async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('mediverse_medicines').update(req.body).eq('id', req.params.id).select().single();
+    if (error) return res.status(400).json({ error: error.message });
+    res.json({ ...data, _id: data.id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/medicines/:id', authenticate, requireRole('Admin'), async (req, res) => {
+  try {
+    const { error } = await supabase.from('mediverse_medicines').delete().eq('id', req.params.id);
+    if (error) return res.status(400).json({ error: error.message });
+    res.json({ success: true, message: 'Medicine deleted' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/medicines/scan', async (req, res) => {
+  try {
+    const text = (req.body?.text || '').trim();
+    if (!text) return res.status(400).json({ error: 'Scanned text is required' });
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+      return res.status(503).json({ error: 'Database is not configured on the server.' });
+    }
+    const { data: medicines, error } = await supabase.from('mediverse_medicines').select('*');
+    if (error) return res.status(500).json({ error: error.message });
+    const upper = text.toUpperCase();
+    const match = (medicines || []).find((m) =>
+      (m.name && upper.includes(m.name.toUpperCase())) ||
+      (m.genericName && upper.includes(m.genericName.toUpperCase()))
+    );
+    if (!match) return res.status(404).json({ found: false, error: 'Medicine not found in catalog' });
+    res.json({ found: true, medicine: { ...match, _id: match.id } });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/ai/scan', async (req, res) => {
+  const text = (req.body?.text || '').trim();
+  if (!text) return res.status(400).json({ error: 'Text is required for scanning' });
+  res.json({
+    extractedName: text.split(/\s+/).slice(0, 3).join(' '),
+    confidence: 0.75,
+    advisory: 'Verify scanned medicine label with your pharmacist or physician before use.',
+  });
+});
+
+app.post('/api/ai/analyze-raw', async (req, res) => {
+  const text = (req.body?.text || '').trim();
+  if (!text) return res.status(400).json({ error: 'Text is required for analysis' });
+  res.json({
+    extractedName: text.split(/\s+/).slice(0, 3).join(' '),
+    confidence: 0.75,
+    advisory: 'Verify scanned medicine label with your pharmacist or physician before use.',
+  });
+});
+
+app.post('/api/ai/chat', async (req, res) => {
+  try {
+    const { message, language, medicineContext } = req.body || {};
+    if (!message || !String(message).trim()) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+    const isTamil = language === 'ta';
+    const disclaimer = isTamil
+      ? 'இது தகவல் நோக்கத்திற்காக மட்டுமே. மருத்துவ முடிவுகளுக்கு மருத்துவரை அணுகவும்.'
+      : 'This is for informational purposes only. Please consult a doctor before making medical decisions.';
+
+    if (medicineContext) {
+      const details = (isTamil ? medicineContext.detailsTa : medicineContext.detailsEn) || {};
+      const name = (isTamil ? medicineContext.nameTa : medicineContext.name) || medicineContext.name || 'this medicine';
+      const lower = String(message).toLowerCase();
+      let reply = '';
+      if (/side effect|பக்க/.test(lower) && details.sideEffects) reply = details.sideEffects;
+      else if (/dosage|dose|அளவு/.test(lower) && details.dosage) reply = details.dosage;
+      else if (/warn|danger|எச்சரிக்கை/.test(lower) && details.warnings) reply = details.warnings;
+      else if (/food|eat|உணவு/.test(lower) && details.foodRelation) reply = details.foodRelation;
+      else if (details.usage) reply = `${name}: ${details.usage}`;
+      else reply = isTamil ? `${name} பற்றிய மருத்துவ ஆலோசனைக்கு மருத்துவரை அணுகவும்.` : `Please refer to your prescription for ${name}.`;
+      return res.json({ response: `${reply}\n\n${disclaimer}` });
+    }
+
+    const genericReply = isTamil
+      ? 'ஒரு மருந்தைத் தேர்ந்தெடுத்து அல்லது ஸ்கேன் செய்து அளவு, பக்க விளைவுகள் மற்றும் எச்சரிக்கைகள் பற்றி கேளுங்கள்.'
+      : 'Select or scan a medicine to ask about dosage, side effects, food interactions, or safety warnings.';
+    res.json({ response: `${genericReply}\n\n${disclaimer}` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/dev/status', async (req, res) => {
+  const start = Date.now();
+  const configured = isSupabaseConfigured();
+  let dbStatus = configured ? 'online' : 'unconfigured';
+  if (configured) {
+    try {
+      const { error } = await supabase.from('profiles').select('id').limit(1);
+      if (error) dbStatus = 'degraded';
+    } catch {
+      dbStatus = 'unreachable';
+    }
+  }
+  res.json({
+    status: dbStatus === 'online' ? 'active' : 'degraded',
+    servers: {
+      backend: 'online',
+      frontend: 'online',
+      database: dbStatus,
+      databaseType: 'Supabase PostgreSQL',
+    },
+    latencyMs: Date.now() - start,
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Start Server (skip during tests or Vercel serverless/Services runtime)

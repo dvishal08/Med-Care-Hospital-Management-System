@@ -56,7 +56,7 @@ const AuthLayout = () => {
   }), []);
 
   return (
-    <div className="min-h-screen w-full flex relative overflow-hidden bg-[#020617] text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+    <div className="min-h-screen w-full flex relative overflow-x-hidden overflow-y-auto bg-[#020617] text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
       
       {/* ── LAYER 1 & 2: FULL-VIEWPORT 3D ANIMATED HYPERSPEED BACKGROUND ── */}
       <div className="fixed inset-0 z-0 w-full h-full pointer-events-none opacity-85">
@@ -156,7 +156,7 @@ const AuthLayout = () => {
         </div>
 
         {/* ── RIGHT LOGIN SECTION (Transparent Crystal Glass & Right-Side Energy Pulse) ── */}
-        <div className="flex-1 flex flex-col justify-between p-6 sm:p-12 relative overflow-hidden">
+        <div className="flex-1 flex flex-col justify-between p-6 sm:p-12 relative overflow-x-hidden overflow-y-auto">
           
           {/* ── RIGHT-SIDE SUBTLE ANIMATED MEDICAL PULSE / ENERGY LINES ── */}
           <div className="absolute top-1/2 right-4 -translate-y-1/2 w-[500px] h-[500px] pointer-events-none opacity-40 z-0">

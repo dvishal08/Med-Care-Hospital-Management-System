@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../lib/axios';
-import { supabase } from '../../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { Users, Search, Activity, Droplet, ArrowRight, X, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -10,7 +10,7 @@ const c = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const it = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
 
 const DoctorPatients = () => {
-  const { user, token } = useAuthStore();
+  const { user, token, refreshToken } = useAuthStore();
   const userId = user?.id;
   const [appointments, setAppointments] = useState([]);
   const [search, setSearch] = useState('');
@@ -31,31 +31,32 @@ const DoctorPatients = () => {
     if (!token) return;
 
     let channel;
-    const isMockToken = token.startsWith('dev-mock') || token === 'placeholder-token';
 
     const init = async () => {
-      if (!isMockToken) {
+      if (isSupabaseConfigured && refreshToken) {
         try {
-          await supabase.auth.setSession({ access_token: token, refresh_token: token });
+          await supabase.auth.setSession({ access_token: token, refresh_token: refreshToken });
         } catch (err) {
           console.error('Failed to sync Supabase session:', err);
         }
       }
       fetchAppts();
 
-      // Subscribe via Supabase Realtime
-      channel = supabase
-        .channel(`doctor-patients-${userId}`)
-        .on('postgres_changes', {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'appointments',
-          filter: `doctor_id=eq.${userId}`
-        }, async () => {
-          fetchAppts();
-          toast.success('New patient appointment! 📅');
-        })
-        .subscribe();
+      // Subscribe via Supabase Realtime only when Supabase is configured
+      if (isSupabaseConfigured && userId) {
+        channel = supabase
+          .channel(`doctor-patients-${userId}`)
+          .on('postgres_changes', {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'appointments',
+            filter: `doctor_id=eq.${userId}`
+          }, async () => {
+            fetchAppts();
+            toast.success('New patient appointment! 📅');
+          })
+          .subscribe();
+      }
     };
 
     init();

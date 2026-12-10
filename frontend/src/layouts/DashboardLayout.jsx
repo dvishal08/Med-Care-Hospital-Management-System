@@ -12,7 +12,7 @@ import {
   UserPlus, Check, Siren, MapPin, Clock, Baby, AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AnimatedBackground from '../components/ui/AnimatedBackground';
 
 const MENUS = {
@@ -122,7 +122,9 @@ const DashboardLayout = () => {
         setRecentMessages(res.data.notifications || []);
       }).catch(err => console.error(err));
 
-      // Real-time subscription
+      // Real-time subscription (only when Supabase client is configured)
+      if (!isSupabaseConfigured) return;
+
       const channel = supabase
         .channel(`notifications_${user.id}`)
         .on(
@@ -214,16 +216,16 @@ const DashboardLayout = () => {
   const W = isCollapsed ? 68 : 248;
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-white dark:bg-slate-900 transition-colors">
       {/* Brand */}
-      <div className={`flex items-center h-16 px-4 shrink-0 border-b border-slate-100 ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
+      <div className={`flex items-center h-16 px-4 shrink-0 border-b border-slate-100 dark:border-slate-800 ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
         <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-500/20"
           style={{ background: 'linear-gradient(135deg, #2563eb, #0284c7)' }}>
           <HeartPulse size={17} strokeWidth={2.5} />
         </div>
         {!isCollapsed && (
           <div className="flex-1 min-w-0">
-            <p className="font-black text-slate-900 text-sm leading-none">Medcare<span className="text-blue-600">Hospital</span></p>
+            <p className="font-black text-slate-900 dark:text-white text-sm leading-none">Medcare<span className="text-blue-600 dark:text-blue-400">Hospital</span></p>
             <p className="text-[10px] font-semibold text-slate-400 tracking-widest uppercase mt-0.5">Management</p>
           </div>
         )}
@@ -277,7 +279,11 @@ const DashboardLayout = () => {
             </div>
           </div>
         )}
-        <button onClick={() => { logout(); navigate('/login'); }}
+        <button onClick={async () => {
+          await api.post('/auth/logout').catch(() => {});
+          logout();
+          navigate('/login', { replace: true });
+        }}
           className={`nav-item w-full !text-rose-500 hover:!bg-rose-50/80 ${isCollapsed ? 'justify-center !px-0' : ''}`}>
           <LogOut size={16} className="shrink-0" />
           {!isCollapsed && <span className="font-medium">Log Out</span>}
@@ -287,7 +293,7 @@ const DashboardLayout = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f8fafc] text-slate-800 relative transition-colors duration-300">
+    <div className="min-h-screen flex bg-[#f8fafc] dark:bg-[#060913] text-slate-800 dark:text-slate-100 relative isolate transition-colors duration-300">
       <AnimatedBackground />
 
       {profileIncomplete && (
@@ -384,7 +390,7 @@ const DashboardLayout = () => {
       {/* Desktop Sidebar */}
       <motion.aside animate={{ width: isMobile ? 0 : W }} transition={{ duration: 0.22, ease: 'easeInOut' }}
         className="hidden lg:block shrink-0 overflow-hidden">
-        <div className="fixed top-0 left-0 h-full bg-white border-r border-slate-200/80 shadow-[1px_0_6px_rgba(0,0,0,0.02)] flex flex-col z-30 transition-all duration-220"
+        <div className="fixed top-0 left-0 h-full bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 shadow-[1px_0_6px_rgba(0,0,0,0.02)] flex flex-col z-30 transition-all duration-220"
           style={{ width: W }}>
           {renderSidebarContent()}
         </div>
@@ -397,7 +403,7 @@ const DashboardLayout = () => {
             <motion.div key="overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
               className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40" onClick={() => setIsMobileOpen(false)} />
             <motion.aside key="drawer" initial={{ x: -260 }} animate={{ x: 0 }} exit={{ x: -260 }} transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="fixed top-0 left-0 h-full w-60 bg-white border-r border-slate-200/80 shadow-2xl z-50 flex flex-col">
+              className="fixed top-0 left-0 h-full w-60 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 shadow-2xl z-50 flex flex-col">
               {renderSidebarContent()}
             </motion.aside>
           </>
@@ -405,19 +411,19 @@ const DashboardLayout = () => {
       </AnimatePresence>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Topbar */}
-        <header className="h-16 bg-white/95 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <header className="h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
           <div className="flex items-center gap-3">
             {isMobile && (
-              <button onClick={() => setIsMobileOpen(true)} className="p-2 rounded-xl hover:bg-blue-50 text-slate-500 hover:text-blue-600 transition-colors">
+              <button onClick={() => setIsMobileOpen(true)} className="p-2 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 transition-colors">
                 <Menu size={19} />
               </button>
             )}
             <div className="hidden sm:flex items-center gap-2 text-sm">
               <span className="text-slate-400">Medcare Hospital</span>
-              <ChevronRight size={13} className="text-slate-300" />
-              <span className="font-bold text-slate-800">
+              <ChevronRight size={13} className="text-slate-300 dark:text-slate-600" />
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 {menuItems.find(m => m.path === location.pathname)?.label || 'Dashboard'}
               </span>
             </div>
@@ -600,7 +606,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 relative">
           <div className="max-w-7xl mx-auto">
             <AnimatePresence mode="wait">
               <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
