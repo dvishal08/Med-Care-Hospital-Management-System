@@ -1,0 +1,24 @@
+{
+  "short_name": "MediVerse",
+  "name": "MediVerse Clinical AI App",
+  "description": "Bilingual medicine scanner, clinical guides & 24/7 AI health assistant.",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "display": "standalone",
+  "orientation": "portrait-primary"
+}

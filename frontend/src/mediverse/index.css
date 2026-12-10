@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply transition-colors duration-300 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased overflow-x-hidden;
+  }
+}
+
+/* ============================================================
+   PREMIUM UI ELEMENTS — Glassmorphism, Gradients, Glow
+   ============================================================ */
+
+.glass-nav {
+  @apply backdrop-blur-lg bg-white/70 dark:bg-slate-950/70 border-b border-slate-200/50 dark:border-slate-800/50;
+}
+
+.glass-panel {
+  @apply backdrop-blur-md bg-white/60 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/40 shadow-lg;
+}
+
+.glass-card {
+  @apply backdrop-blur-md bg-white/40 dark:bg-slate-900/40 border border-slate-200/20 dark:border-slate-800/20 shadow-xl transition-all duration-300 hover:border-slate-300/40 dark:hover:border-slate-700/40;
+}
+
+.medical-gradient {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+}
+
+.dark .medical-gradient {
+  background: linear-gradient(135deg, #0284c7 0%, #0f766e 100%);
+}
+
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}
+
+/* Hide scrollbar for category pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================
+   ANIMATIONS — Premium Micro-interactions
+   ============================================================ */
+
+/* Red glow for emergency/danger alerts */
+@keyframes pulseGlowRed {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+    border-color: rgba(239, 68, 68, 0.8);
+  }
+}
+
+.animate-glow-red {
+  animation: pulseGlowRed 1.5s infinite;
+}
+
+/* Gradient text shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Smooth page transitions */
+.page-transition {
+  @apply transition-all duration-500 ease-in-out;
+}
+
+/* Selection highlight */
+::selection {
+  @apply bg-medical-500/30 text-medical-900 dark:text-medical-100;
+}
+
+/* ============================================================
+   FUTURISTIC HYBRID MOBILE/PWA ELEMENTS — Glows & Sheets
+   ============================================================ */
+
+/* Neon Tech Border Glow */
+.neon-border-cyan {
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.15), inset 0 0 10px rgba(14, 165, 233, 0.05);
+  border: 1px solid rgba(14, 165, 233, 0.25) !important;
+}
+
+.neon-border-purple {
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.15), inset 0 0 10px rgba(168, 85, 247, 0.05);
+  border: 1px solid rgba(168, 85, 247, 0.25) !important;
+}
+
+.neon-border-emerald {
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15), inset 0 0 10px rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Floating AI pulsing glow */
+@keyframes floatPulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 8px 30px rgba(14, 165, 233, 0.35);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 15px 40px rgba(14, 165, 233, 0.6);
+  }
+}
+.animate-ai-glow {
+  animation: floatPulse 3s ease-in-out infinite;
+}
+
+/* Safe Area Inset Support for Notch Phones (iPhones/Androids) */
+.safe-padding-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-padding-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Premium Mobile Drawer overlay blur */
+.drawer-blur {
+  backdrop-blur: 8px;
+  background-color: rgba(3, 7, 18, 0.6);
+}
+
+/* Lock Mobile Shell Viewport */
+@media (max-width: 768px) {
+  body {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-overflow-scrolling: none;
+  }
+}
+
+/* App Skeleton loader pulse */
+@keyframes skeletonPulse {
+  0%, 100% {
+    background-color: rgba(15, 23, 42, 0.4);
+  }
+  50% {
+    background-color: rgba(15, 23, 42, 0.8);
+  }
+}
+.skeleton-glow {
+  animation: skeletonPulse 1.8s infinite ease-in-out;
+}
+
+/* App Bottom Sheet sliding transition values */
+.bottom-sheet-overlay {
+  background-color: rgba(3, 7, 18, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+}
+
+.bottom-sheet {
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.4);
+  z-index: 101;
+}
