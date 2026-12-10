@@ -3,6 +3,7 @@ import Tesseract from 'tesseract.js';
 import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, Upload, AlertCircle, RefreshCw, Scan, CheckCircle, Smartphone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { API_BASE } from '../utils/api';
 
 export default function OCRScanner({ onMedicineFound }) {
   const { isTamil, t } = useLanguage();
@@ -137,7 +138,7 @@ export default function OCRScanner({ onMedicineFound }) {
       );
 
       // Call Backend Scan Matcher
-      const response = await fetch('http://localhost:5000/api/medicines/scan', {
+      const response = await fetch(`${API_BASE}/medicines/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text })
@@ -155,7 +156,7 @@ export default function OCRScanner({ onMedicineFound }) {
             : 'Running Bilingual AI Analysis...'
         );
 
-        const aiResponse = await fetch('http://localhost:5000/api/ai/analyze-raw', {
+        const aiResponse = await fetch(`${API_BASE}/ai/analyze-raw`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, language: isTamil ? 'ta' : 'en' })
@@ -209,7 +210,7 @@ export default function OCRScanner({ onMedicineFound }) {
             // Treat decoded text as lookup key
             setIsScanning(true);
             try {
-              const response = await fetch('http://localhost:5000/api/medicines/scan', {
+              const response = await fetch(`${API_BASE}/medicines/scan`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text: decodedText })
@@ -220,7 +221,7 @@ export default function OCRScanner({ onMedicineFound }) {
                 onMedicineFound(data.medicine);
               } else {
                 // If barcode not mapped, run AI raw analysis on decoded value
-                const aiResponse = await fetch('http://localhost:5000/api/ai/analyze-raw', {
+                const aiResponse = await fetch(`${API_BASE}/ai/analyze-raw`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ text: decodedText, language: isTamil ? 'ta' : 'en' })

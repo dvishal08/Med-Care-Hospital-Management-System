@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Terminal, Shield, Cpu, RefreshCw, Layers, CheckCircle, Flame, Server, Database, Zap, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { API_BASE } from '../utils/api';
 
 export default function DeveloperDashboard() {
   const { isTamil } = useLanguage();
@@ -13,7 +14,7 @@ export default function DeveloperDashboard() {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/dev/status');
+      const res = await fetch(`${API_BASE}/dev/status`);
       if (res.ok) {
         const json = await res.json();
         setData(json);

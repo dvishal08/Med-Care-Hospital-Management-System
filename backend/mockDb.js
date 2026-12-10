@@ -3,8 +3,13 @@
 // ═══════════════════════════════════════════════════════
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
-const DB_FILE = path.join(__dirname, 'mock_db_data.json');
+const BUNDLED_DB_FILE = path.join(__dirname, 'mock_db_data.json');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DB_FILE = IS_SERVERLESS
+  ? path.join(os.tmpdir(), 'medcare_mock_db_data.json')
+  : BUNDLED_DB_FILE;
 
 // Helper for date offsets relative to today
 function offsetDate(daysOffset, hours = 10, minutes = 0) {
@@ -3048,6 +3053,12 @@ class MockDatabase {
         const raw = fs.readFileSync(DB_FILE, 'utf8');
         this.data = JSON.parse(raw);
         console.log('📦 Loaded existing Mock Database from disk.');
+        return;
+      }
+      if (IS_SERVERLESS && fs.existsSync(BUNDLED_DB_FILE)) {
+        const raw = fs.readFileSync(BUNDLED_DB_FILE, 'utf8');
+        this.data = JSON.parse(raw);
+        console.log('📦 Loaded bundled Mock Database seed (serverless).');
         return;
       }
     } catch (e) {

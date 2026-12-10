@@ -5,6 +5,7 @@ import {
   Heart, Eye, AlertCircle, SearchX 
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { API_BASE, BACKEND_ORIGIN } from '../utils/api';
 
 const MEDICINE_CATEGORY_MAP = {
   'Paracetamol': 'fever',
@@ -73,7 +74,7 @@ export default function SearchPage({ onSelectMedicine, setActivePage }) {
       }
 
       try {
-        const res = await fetch(`http://localhost:5000/api/medicines?q=${query}`);
+        const res = await fetch(`${API_BASE}/medicines?q=${encodeURIComponent(query)}`);
         if (res.ok) {
           const data = await res.json();
           setSuggestions(data.slice(0, 5));
@@ -94,7 +95,7 @@ export default function SearchPage({ onSelectMedicine, setActivePage }) {
     setIsSearching(true);
     setHasSearched(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/medicines?q=${query}`);
+      const res = await fetch(`${API_BASE}/medicines?q=${encodeURIComponent(query)}`);
       if (res.ok) {
         const data = await res.json();
         setResults(data);
@@ -131,14 +132,14 @@ export default function SearchPage({ onSelectMedicine, setActivePage }) {
   // Fallback image helper
   const getFallbackImage = (formType) => {
     const form = (formType || '').toLowerCase();
-    if (form.includes('syrup')) return 'http://localhost:5000/uploads/syrup.png';
-    if (form.includes('capsule')) return 'http://localhost:5000/uploads/antibiotic.png';
-    if (form.includes('powder')) return 'http://localhost:5000/uploads/powder.png';
-    if (form.includes('injection')) return 'http://localhost:5000/uploads/injection.png';
-    if (form.includes('drop')) return 'http://localhost:5000/uploads/drops.png';
-    if (form.includes('cream')) return 'http://localhost:5000/uploads/cream.png';
-    if (form.includes('device')) return 'http://localhost:5000/uploads/device.png';
-    return 'http://localhost:5000/uploads/tablet.png';
+    if (form.includes('syrup')) return `${BACKEND_ORIGIN}/uploads/syrup.png`;
+    if (form.includes('capsule')) return `${BACKEND_ORIGIN}/uploads/antibiotic.png`;
+    if (form.includes('powder')) return `${BACKEND_ORIGIN}/uploads/powder.png`;
+    if (form.includes('injection')) return `${BACKEND_ORIGIN}/uploads/injection.png`;
+    if (form.includes('drop')) return `${BACKEND_ORIGIN}/uploads/drops.png`;
+    if (form.includes('cream')) return `${BACKEND_ORIGIN}/uploads/cream.png`;
+    if (form.includes('device')) return `${BACKEND_ORIGIN}/uploads/device.png`;
+    return `${BACKEND_ORIGIN}/uploads/tablet.png`;
   };
 
   return (
@@ -242,7 +243,7 @@ export default function SearchPage({ onSelectMedicine, setActivePage }) {
                         ${isMelatonin ? 'bg-purple-950/20 dark:bg-purple-950/40 border-b border-purple-500/10' : 'bg-slate-50 dark:bg-slate-900/50'}`}>
                         {med.image ? (
                           <img 
-                            src={med.image.startsWith('http') ? med.image : `http://localhost:5000${med.image}`} 
+                            src={med.image.startsWith('http') ? med.image : `${BACKEND_ORIGIN}${med.image}`} 
                             alt={name} 
                             className="h-full object-contain group-hover:scale-105 transition-transform duration-500" 
                             onError={(e) => {

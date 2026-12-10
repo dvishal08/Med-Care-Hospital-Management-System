@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, Send, Bot, User, CornerDownRight, Volume2, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { API_BASE } from '../utils/api';
 
 export default function ChatbotWindow({ medicineContext, isMobile }) {
   const { isTamil, language, t } = useLanguage();
@@ -88,7 +89,7 @@ export default function ChatbotWindow({ medicineContext, isMobile }) {
     setIsTyping(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/ai/chat', {
+      const response = await fetch(`${API_BASE}/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

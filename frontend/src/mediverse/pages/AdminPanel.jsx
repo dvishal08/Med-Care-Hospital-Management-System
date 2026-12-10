@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { API_BASE } from '../utils/api';
 import { Plus, Edit2, Trash2, Save, X, Image, ShieldAlert, Check } from 'lucide-react';
 
 export default function AdminPanel() {
@@ -48,7 +49,7 @@ export default function AdminPanel() {
 
   const fetchMedicines = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/medicines');
+      const res = await fetch(`${API_BASE}/medicines`);
       if (res.ok) {
         const data = await res.json();
         setMedicines(data);
@@ -107,7 +108,7 @@ export default function AdminPanel() {
   const handleDeleteClick = async (id) => {
     if (!window.confirm(isTamil ? 'உறுதியாக இந்த மருந்தை நீக்க வேண்டுமா?' : 'Are you sure you want to delete this medicine?')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/medicines/${id}`, {
+      const res = await fetch(`${API_BASE}/medicines/${id}`, {
         method: 'DELETE',
       });
       if (res.ok) {
@@ -213,8 +214,8 @@ export default function AdminPanel() {
 
     try {
       const url = editingId 
-        ? `http://localhost:5000/api/medicines/${editingId}`
-        : 'http://localhost:5000/api/medicines';
+        ? `${API_BASE}/medicines/${editingId}`
+        : `${API_BASE}/medicines`;
 
       const method = editingId ? 'PUT' : 'POST';
 

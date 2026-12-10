@@ -7,7 +7,7 @@ import {
   Activity, Heart, Zap, Pill, Shield, Baby, 
   Star, Moon, ShieldAlert, BrainCircuit, Sparkles 
 } from 'lucide-react';
-import api from '../utils/api';
+import api, { BACKEND_ORIGIN } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import CategoryCard from './CategoryCard';
 
@@ -272,14 +272,14 @@ export default function MedicineCatalog({ onSelectMedicine }) {
               // Fallback image helper
               const getFallbackImage = (formType) => {
                 const form = (formType || '').toLowerCase();
-                if (form.includes('syrup')) return 'http://localhost:5000/uploads/syrup.png';
-                if (form.includes('capsule')) return 'http://localhost:5000/uploads/antibiotic.png';
-                if (form.includes('powder')) return 'http://localhost:5000/uploads/powder.png';
-                if (form.includes('injection')) return 'http://localhost:5000/uploads/injection.png';
-                if (form.includes('drop')) return 'http://localhost:5000/uploads/drops.png';
-                if (form.includes('cream')) return 'http://localhost:5000/uploads/cream.png';
-                if (form.includes('device')) return 'http://localhost:5000/uploads/device.png';
-                return 'http://localhost:5000/uploads/tablet.png';
+                if (form.includes('syrup')) return `${BACKEND_ORIGIN}/uploads/syrup.png`;
+                if (form.includes('capsule')) return `${BACKEND_ORIGIN}/uploads/antibiotic.png`;
+                if (form.includes('powder')) return `${BACKEND_ORIGIN}/uploads/powder.png`;
+                if (form.includes('injection')) return `${BACKEND_ORIGIN}/uploads/injection.png`;
+                if (form.includes('drop')) return `${BACKEND_ORIGIN}/uploads/drops.png`;
+                if (form.includes('cream')) return `${BACKEND_ORIGIN}/uploads/cream.png`;
+                if (form.includes('device')) return `${BACKEND_ORIGIN}/uploads/device.png`;
+                return `${BACKEND_ORIGIN}/uploads/tablet.png`;
               };
 
               return (
@@ -318,7 +318,7 @@ export default function MedicineCatalog({ onSelectMedicine }) {
                     ${isMelatonin ? 'bg-purple-950/20 dark:bg-purple-950/40 border-b border-purple-500/10' : 'bg-slate-50 dark:bg-slate-900/50'}`}>
                     {med.image ? (
                       <img 
-                        src={med.image.startsWith('http') ? med.image : `http://localhost:5000${med.image}`} 
+                        src={med.image.startsWith('http') ? med.image : `${BACKEND_ORIGIN}${med.image}`} 
                         alt={name} 
                         className="h-full object-contain group-hover:scale-105 transition-transform duration-500" 
                         onError={(e) => {

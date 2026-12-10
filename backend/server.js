@@ -2770,8 +2770,8 @@ app.patch('/api/admin/complaints/:id/resolve', authenticate, requireRole('Admin'
   }
 });
 
-// Start Server
-if (process.env.NODE_ENV !== 'test') {
+// Start Server (skip during tests or Vercel serverless/Services runtime)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`🚀 Medcare Hospital API running on http://localhost:${PORT}`);
     console.log(`📦 Supabase: ${process.env.SUPABASE_URL ? '✅ Connected' : '❌ Not configured'}`);

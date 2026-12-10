@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { BACKEND_ORIGIN } from '../utils/api';
 import VoiceReader from '../components/VoiceReader';
 import BodyVisualizer from '../components/BodyVisualizer';
 import { 
@@ -33,14 +34,14 @@ export default function MedicineDetails({ medicine }) {
   // Image load helper
   const getFallbackImage = (formType) => {
     const form = (formType || '').toLowerCase();
-    if (form.includes('syrup')) return 'http://localhost:5000/uploads/syrup.png';
-    if (form.includes('capsule')) return 'http://localhost:5000/uploads/antibiotic.png';
-    if (form.includes('powder')) return 'http://localhost:5000/uploads/powder.png';
-    if (form.includes('injection')) return 'http://localhost:5000/uploads/injection.png';
-    if (form.includes('drop')) return 'http://localhost:5000/uploads/drops.png';
-    if (form.includes('cream')) return 'http://localhost:5000/uploads/cream.png';
-    if (form.includes('device')) return 'http://localhost:5000/uploads/device.png';
-    return 'http://localhost:5000/uploads/tablet.png';
+    if (form.includes('syrup')) return `${BACKEND_ORIGIN}/uploads/syrup.png`;
+    if (form.includes('capsule')) return `${BACKEND_ORIGIN}/uploads/antibiotic.png`;
+    if (form.includes('powder')) return `${BACKEND_ORIGIN}/uploads/powder.png`;
+    if (form.includes('injection')) return `${BACKEND_ORIGIN}/uploads/injection.png`;
+    if (form.includes('drop')) return `${BACKEND_ORIGIN}/uploads/drops.png`;
+    if (form.includes('cream')) return `${BACKEND_ORIGIN}/uploads/cream.png`;
+    if (form.includes('device')) return `${BACKEND_ORIGIN}/uploads/device.png`;
+    return `${BACKEND_ORIGIN}/uploads/tablet.png`;
   };
 
   return (
@@ -86,7 +87,7 @@ export default function MedicineDetails({ medicine }) {
             }`}>
             {medicine.image ? (
               <img 
-                src={medicine.image.startsWith('http') ? medicine.image : `http://localhost:5000${medicine.image}`} 
+                src={medicine.image.startsWith('http') ? medicine.image : `${BACKEND_ORIGIN}${medicine.image}`} 
                 alt={medicine.name} 
                 className="w-full h-full object-contain hover:scale-105 transition-transform duration-500" 
                 onError={(e) => {
