@@ -22,6 +22,33 @@ import AdminDashboard from '../pages/admin/AdminDashboard';
 import { useAuthStore } from '../store/authStore';
 import api from '../lib/axios';
 
+vi.mock('../lib/supabase', () => {
+  const noopChannel = {
+    on() { return this; },
+    subscribe() { return this; },
+    unsubscribe() { return Promise.resolve('ok'); },
+  };
+  return {
+    isSupabaseConfigured: false,
+    supabase: {
+      channel: () => noopChannel,
+      removeChannel: () => Promise.resolve('ok'),
+      auth: {
+        setSession: () => Promise.resolve({ data: {}, error: null }),
+        getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+        signOut: () => Promise.resolve({ error: null }),
+      },
+      storage: {
+        from: () => ({
+          upload: () => Promise.resolve({ data: {}, error: null }),
+          getPublicUrl: () => ({ data: { publicUrl: '' } }),
+          remove: () => Promise.resolve({ data: {}, error: null }),
+        }),
+      },
+    },
+  };
+});
+
 vi.mock('../lib/axios', () => ({
   default: {
     get: vi.fn(),

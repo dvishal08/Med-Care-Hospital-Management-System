@@ -61,17 +61,51 @@ function normalizeRole(role) {
   return match || null;
 }
 
-function isSupabaseConfigured() {
+function decodeJwtRole(key) {
+  try {
+    const parts = String(key || '').split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    return payload?.role || null;
+  } catch {
+    return null;
+  }
+}
+
+function isPlaceholderVal(val) {
+  const s = (val || '').trim();
+  return !s || /placeholder|paste_your_|your_supabase/i.test(s);
+}
+
+function isSupabaseBasicConfigured() {
   const url = (process.env.SUPABASE_URL || '').trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const anonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
-  return Boolean(
-    url &&
-    serviceKey &&
-    anonKey &&
-    !url.includes('placeholder') &&
-    !serviceKey.includes('placeholder') &&
-    !anonKey.includes('placeholder')
+  return Boolean(url && anonKey && !isPlaceholderVal(url) && !isPlaceholderVal(anonKey));
+}
+
+function isServiceRoleConfigured() {
+  if (process.env.NODE_ENV === 'test') return true;
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (isPlaceholderVal(serviceKey)) return false;
+  if (serviceKey.startsWith('sb_secret_')) return true;
+  const role = decodeJwtRole(serviceKey);
+  if (role && role !== 'service_role') return false;
+  return Boolean(role === 'service_role' || serviceKey.length >= 32);
+}
+
+function isSupabaseConfigured() {
+  return isSupabaseBasicConfigured() && isServiceRoleConfigured();
+}
+
+function getDbClientForToken(token) {
+  if (isServiceRoleConfigured() || !token) return supabase;
+  return createClient(
+    supabaseUrl || 'https://placeholder.supabase.co',
+    supabaseAnonKey || 'placeholder-anon-key',
+    {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { autoRefreshToken: false, persistSession: false },
+    }
   );
 }
 
@@ -135,9 +169,9 @@ app.use(express.json());
 // ── JWT Auth Middleware (validates Supabase JWT) ──
 const authenticate = async (req, res, next) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({
-        error: 'Authentication service is not configured. Set SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY.'
+        error: 'Authentication service is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.'
       });
     }
 
@@ -151,7 +185,8 @@ const authenticate = async (req, res, next) => {
       return res.status(401).json({ error: 'Missing authentication token' });
     }
 
-    const { data, error } = await supabase.auth.getUser(token);
+    const authClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+    const { data, error } = await authClient.auth.getUser(token);
     if (error) {
       if (isUpstreamNetworkError(error)) {
         return res.status(503).json({ error: 'Authentication service is temporarily unreachable. Please verify database connectivity.' });
@@ -167,8 +202,8 @@ const authenticate = async (req, res, next) => {
     req.user = user;
     req.token = token;
 
-    // Fetch profile for role (fallback to user metadata if row not synced yet)
-    const { data: profile } = await supabase
+    const dbClient = getDbClientForToken(token);
+    const { data: profile } = await dbClient
       .from('profiles')
       .select('*')
       .eq('id', user.id)
@@ -292,24 +327,32 @@ app.get('/', (req, res) => res.json({ message: 'Medcare Hospital API', status: '
 app.get('/api', (req, res) => res.json({ message: 'Medcare Hospital API', status: 'Active', version: '2.0.0' }));
 
 app.get('/api/health', async (req, res) => {
-  const configured = isSupabaseConfigured();
-  if (!configured && process.env.NODE_ENV !== 'test') {
+  const basicConfigured = isSupabaseBasicConfigured();
+  const serviceConfigured = isServiceRoleConfigured();
+  if (!basicConfigured && process.env.NODE_ENV !== 'test') {
     return res.status(503).json({
       status: 'degraded',
       database: 'unconfigured',
       supabaseConfigured: false,
-      error: 'Missing SUPABASE_URL, SUPABASE_ANON_KEY, or SUPABASE_SERVICE_ROLE_KEY environment variables.',
+      anonConfigured: false,
+      serviceRoleConfigured: false,
+      error: 'Missing SUPABASE_URL or SUPABASE_ANON_KEY environment variables.',
       timestamp: new Date().toISOString()
     });
   }
 
   try {
-    const { error } = await supabase.from('profiles').select('id').limit(1);
+    const probeQuery = serviceConfigured
+      ? supabase.from('profiles').select('id').limit(1)
+      : supabaseAnon.from('mediverse_medicines').select('id').limit(1);
+    const { error } = await probeQuery;
     if (error) {
       return res.status(503).json({
         status: 'degraded',
         database: 'error',
-        supabaseConfigured: configured,
+        supabaseConfigured: serviceConfigured,
+        anonConfigured: basicConfigured,
+        serviceRoleConfigured: serviceConfigured,
         error: isUpstreamNetworkError(error)
           ? 'Unable to reach Supabase host. Verify SUPABASE_URL is active.'
           : error.message,
@@ -317,16 +360,23 @@ app.get('/api/health', async (req, res) => {
       });
     }
     return res.json({
-      status: 'ok',
-      database: 'connected',
-      supabaseConfigured: configured,
+      status: serviceConfigured ? 'ok' : 'partial',
+      database: serviceConfigured ? 'connected' : 'connected_anon_only',
+      supabaseConfigured: serviceConfigured,
+      anonConfigured: basicConfigured,
+      serviceRoleConfigured: serviceConfigured,
+      ...(serviceConfigured ? {} : {
+        warning: 'SUPABASE_SERVICE_ROLE_KEY is missing or set to an anon key; paste your real service_role secret key for full admin & RLS-bypass backend access.'
+      }),
       timestamp: new Date().toISOString()
     });
   } catch (err) {
     return res.status(503).json({
       status: 'degraded',
       database: 'unreachable',
-      supabaseConfigured: configured,
+      supabaseConfigured: serviceConfigured,
+      anonConfigured: basicConfigured,
+      serviceRoleConfigured: serviceConfigured,
       error: err.message,
       timestamp: new Date().toISOString()
     });
@@ -343,9 +393,9 @@ const activeOTPs = new Map();
 // Register
 app.post('/api/auth/register', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({
-        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY.'
+        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL and SUPABASE_ANON_KEY.'
       });
     }
 
@@ -368,12 +418,22 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ error: `Invalid role. Allowed roles: ${VALID_ROLES.join(', ')}` });
     }
 
-    const { data, error } = await supabase.auth.admin.createUser({
-      email: normalizedEmail,
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: cleanName, role: normalizedRole, phone: cleanPhone || null }
-    });
+    const hasServiceRole = isServiceRoleConfigured();
+    const { data, error } = hasServiceRole
+      ? await supabase.auth.admin.createUser({
+          email: normalizedEmail,
+          password,
+          email_confirm: true,
+          user_metadata: { full_name: cleanName, role: normalizedRole, phone: cleanPhone || null }
+        })
+      : await supabaseAnon.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: {
+            data: { full_name: cleanName, role: normalizedRole, phone: cleanPhone || null }
+          }
+        });
+
     if (error) {
       if (isUpstreamNetworkError(error)) {
         return res.status(503).json({ error: 'Unable to reach authentication database. Please verify SUPABASE_URL.' });
@@ -382,7 +442,7 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(status).json({ error: error.message });
     }
 
-    // Upsert record in profiles table (safe whether DB trigger exists or not)
+    const dbClient = hasServiceRole ? supabase : getDbClientForToken(data?.session?.access_token);
     const profilePayload = {
       id: data.user.id,
       email: normalizedEmail,
@@ -390,35 +450,45 @@ app.post('/api/auth/register', async (req, res) => {
       full_name: cleanName,
       role: normalizedRole
     };
-    const { data: savedProfile, error: profileError } = await supabase
-      .from('profiles')
-      .upsert(profilePayload, { onConflict: 'id' })
-      .select()
-      .maybeSingle();
 
-    if (profileError) {
-      console.error('Failed to upsert profile:', profileError);
-    }
+    let savedProfile = null;
+    if (hasServiceRole || data?.session?.access_token) {
+      const { data: upserted, error: profileError } = await dbClient
+        .from('profiles')
+        .upsert(profilePayload, { onConflict: 'id' })
+        .select()
+        .maybeSingle();
 
-    // If role is Doctor, upsert record in doctors table
-    if (normalizedRole === 'Doctor') {
-      const { error: doctorError } = await supabase.from('doctors').upsert({
-        id: data.user.id,
-        specialty: specialty || 'General Physician',
-        experience_years: 0,
-        fee: 100,
-        rating: 5.0,
-        reviews_count: 0,
-        available: true,
-        bio: 'Consultant physician at Medcare Hospital',
-        hospital: hospital_name || 'Medcare Main Hospital'
-      }, { onConflict: 'id' });
-      if (doctorError) {
-        console.error('Failed to upsert doctor record:', doctorError);
+      if (profileError) {
+        console.error('Failed to upsert profile:', profileError);
+      } else {
+        savedProfile = upserted;
+      }
+
+      if (normalizedRole === 'Doctor') {
+        const { error: doctorError } = await dbClient.from('doctors').upsert({
+          id: data.user.id,
+          specialty: specialty || 'General Physician',
+          experience_years: 0,
+          fee: 500,
+          rating: 5.0,
+          reviews_count: 0,
+          available: true,
+          bio: 'Consultant physician at Medcare Hospital',
+          hospital: hospital_name || 'Medcare Main Hospital'
+        }, { onConflict: 'id' });
+        if (doctorError) {
+          console.error('Failed to upsert doctor record:', doctorError);
+        }
       }
     }
 
-    res.status(201).json({ success: true, user: data.user, profile: savedProfile || profilePayload });
+    res.status(201).json({
+      success: true,
+      user: data.user,
+      profile: savedProfile || profilePayload,
+      requiresEmailConfirmation: !hasServiceRole && !data?.session
+    });
   } catch (err) {
     if (isUpstreamNetworkError(err)) {
       return res.status(503).json({ error: 'Unable to reach authentication database.' });
@@ -430,9 +500,9 @@ app.post('/api/auth/register', async (req, res) => {
 // Login (via Supabase — returns real JWT session tokens for API & RLS)
 app.post('/api/auth/login', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({
-        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY in Vercel.'
+        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL and SUPABASE_ANON_KEY in Vercel.'
       });
     }
 
@@ -465,7 +535,8 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ error: 'Authentication did not return a valid session.' });
     }
 
-    let { data: profile, error: profileError } = await supabase
+    const dbClient = getDbClientForToken(data.session.access_token);
+    let { data: profile, error: profileError } = await dbClient
       .from('profiles')
       .select('*')
       .eq('id', data.user.id)
@@ -480,8 +551,7 @@ app.post('/api/auth/login', async (req, res) => {
         phone: data.user.user_metadata?.phone || null,
         role: inferredRole
       };
-      // Ensure profile row exists in DB for downstream role checks
-      await supabase.from('profiles').upsert(profile, { onConflict: 'id' });
+      await dbClient.from('profiles').upsert(profile, { onConflict: 'id' });
     }
 
     const normalizedProfileRole = normalizeRole(profile.role) || profile.role;
@@ -508,7 +578,7 @@ app.post('/api/auth/login', async (req, res) => {
 // Refresh Session Token
 app.post('/api/auth/refresh', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({ error: 'Authentication service is not configured.' });
     }
     const { refresh_token } = req.body || {};
@@ -524,7 +594,8 @@ app.post('/api/auth/refresh', async (req, res) => {
       return res.status(401).json({ error: 'Session expired. Please sign in again.' });
     }
 
-    const { data: profile } = await supabase
+    const dbClient = getDbClientForToken(data.session.access_token);
+    const { data: profile } = await dbClient
       .from('profiles')
       .select('*')
       .eq('id', data.user.id)
@@ -567,7 +638,7 @@ app.post('/api/auth/logout', async (req, res) => {
 // Google Auth Sync (logs in or registers a Google user)
 app.post('/api/auth/google-sync', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({
         error: 'Supabase environment variables are missing on the server.'
       });
@@ -577,7 +648,8 @@ app.post('/api/auth/google-sync', async (req, res) => {
     if (!token) return res.status(400).json({ error: 'Token is required' });
 
     // 1. Verify the Supabase token and get the user
-    const authRes = await supabase.auth.getUser(token);
+    const authClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+    const authRes = await authClient.auth.getUser(token);
     const user = authRes?.data?.user;
     const error = authRes?.error;
     if (error && isUpstreamNetworkError(error)) {
@@ -585,8 +657,10 @@ app.post('/api/auth/google-sync', async (req, res) => {
     }
     if (error || !user) return res.status(401).json({ error: 'Invalid Google session token' });
 
+    const dbClient = getDbClientForToken(token);
+
     // 2. Look up the profile in database
-    let { data: profile, error: profileError } = await supabase
+    let { data: profile, error: profileError } = await dbClient
       .from('profiles')
       .select('*')
       .eq('id', user.id)
@@ -599,7 +673,7 @@ app.post('/api/auth/google-sync', async (req, res) => {
         return res.status(400).json({ error: 'Please select a role first before signing in with Google.' });
       }
 
-      const { data: newProfile, error: createError } = await supabase
+      const { data: newProfile, error: createError } = await dbClient
         .from('profiles')
         .insert({
           id: user.id,
@@ -619,7 +693,7 @@ app.post('/api/auth/google-sync', async (req, res) => {
 
       // Special case: If role is Doctor, also insert into doctors table
       if (normalizedRole === 'Doctor') {
-        const { error: doctorError } = await supabase.from('doctors').insert({
+        const { error: doctorError } = await dbClient.from('doctors').insert({
           id: user.id,
           specialty: 'General Physician',
           experience_years: 0,
@@ -3069,11 +3143,12 @@ app.patch('/api/admin/complaints/:id/resolve', authenticate, requireRole('Admin'
 // ══════════════════════════════════════════════
 app.get('/api/medicines', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({ error: 'Database is not configured on the server.' });
     }
     const q = (req.query.q || req.query.search || '').trim();
-    let query = supabase.from('mediverse_medicines').select('*');
+    const dbClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+    let query = dbClient.from('mediverse_medicines').select('*');
     if (q) {
       query = query.or(`name.ilike.%${q}%,genericName.ilike.%${q}%,category.ilike.%${q}%`);
     }
@@ -3092,10 +3167,11 @@ app.get('/api/medicines', async (req, res) => {
 
 app.get('/api/medicines/:id', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({ error: 'Database is not configured on the server.' });
     }
-    const { data, error } = await supabase.from('mediverse_medicines').select('*').eq('id', req.params.id).maybeSingle();
+    const dbClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+    const { data, error } = await dbClient.from('mediverse_medicines').select('*').eq('id', req.params.id).maybeSingle();
     if (error) return res.status(500).json({ error: error.message });
     if (!data) return res.status(404).json({ error: 'Medicine not found' });
     res.json({ ...data, _id: data.id });
@@ -3138,10 +3214,11 @@ app.post('/api/medicines/scan', async (req, res) => {
   try {
     const text = (req.body?.text || '').trim();
     if (!text) return res.status(400).json({ error: 'Scanned text is required' });
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseConfigured()) {
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
       return res.status(503).json({ error: 'Database is not configured on the server.' });
     }
-    const { data: medicines, error } = await supabase.from('mediverse_medicines').select('*');
+    const dbClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+    const { data: medicines, error } = await dbClient.from('mediverse_medicines').select('*');
     if (error) return res.status(500).json({ error: error.message });
     const upper = text.toUpperCase();
     const match = (medicines || []).find((m) =>
@@ -3211,11 +3288,13 @@ app.post('/api/ai/chat', async (req, res) => {
 
 app.get('/api/dev/status', async (req, res) => {
   const start = Date.now();
-  const configured = isSupabaseConfigured();
-  let dbStatus = configured ? 'online' : 'unconfigured';
-  if (configured) {
+  const basicConfigured = isSupabaseBasicConfigured();
+  const serviceConfigured = isServiceRoleConfigured();
+  let dbStatus = basicConfigured ? 'online' : 'unconfigured';
+  if (basicConfigured) {
     try {
-      const { error } = await supabase.from('profiles').select('id').limit(1);
+      const client = serviceConfigured ? supabase : supabaseAnon;
+      const { error } = await client.from('mediverse_medicines').select('id').limit(1);
       if (error) dbStatus = 'degraded';
     } catch {
       dbStatus = 'unreachable';
@@ -3228,6 +3307,7 @@ app.get('/api/dev/status', async (req, res) => {
       frontend: 'online',
       database: dbStatus,
       databaseType: 'Supabase PostgreSQL',
+      serviceRoleConfigured: serviceConfigured,
     },
     latencyMs: Date.now() - start,
     timestamp: new Date().toISOString(),
