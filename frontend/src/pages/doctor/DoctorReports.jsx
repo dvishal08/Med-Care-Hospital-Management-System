@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Download, Eye, Search, Calendar, ChevronDown, CheckCircle2, Plus, X, Share2, Filter, HardDrive, TestTube, Stethoscope, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../lib/axios';
+import { BlurText, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -73,7 +74,17 @@ const DoctorReports = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Patient Medical Reports</h1>
+          <p className="text-xs font-bold uppercase tracking-widest mb-1">
+            <ShinyText text="Diagnostic Archive" speed={3.5} color="#94a3b8" shineColor="#0ea5e9" />
+          </p>
+          <BlurText
+            text="Patient Medical Reports"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-2xl font-black text-slate-900 dark:text-white mb-1"
+          />
           <p className="text-sm text-slate-500 dark:text-slate-400">View and manage medical reports for your patients.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

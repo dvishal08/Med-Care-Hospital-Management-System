@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { ShieldAlert, AlertCircle, CheckCircle2, Clock, Search, X, Loader2, User } from 'lucide-react';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AdminComplaints = () => {
   const [complaints, setComplaints] = useState([]);
@@ -62,18 +63,18 @@ const AdminComplaints = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">User Complaints</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Review and resolve issues reported by patients.</p>
-        </div>
-        
-        <div className="relative w-full sm:w-64">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input type="text" placeholder="Search complaints..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
-        </div>
-      </div>
+      <ModuleHeader
+        badge="Patient Grievance Desk"
+        title="User Complaints"
+        subtitle="Review and resolve issues reported by patients."
+        rightContent={
+          <div className="relative w-full sm:w-64">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input type="text" placeholder="Search complaints..." value={search} onChange={e => setSearch(e.target.value)}
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+        }
+      />
 
       {/* List */}
       {loading ? (

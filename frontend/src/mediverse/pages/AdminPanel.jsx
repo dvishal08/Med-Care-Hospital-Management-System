@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { API_BASE } from '../utils/api';
 import { Plus, Edit2, Trash2, Save, X, Image, ShieldAlert, Check } from 'lucide-react';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 export default function AdminPanel() {
   const { isTamil, t } = useLanguage();
@@ -245,20 +246,23 @@ export default function AdminPanel() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">{t('adminTitle')}</h2>
-          <p className="text-xs text-slate-400 mt-1">Configure and manage clinical database entities.</p>
-        </div>
-        {!isFormOpen && (
-          <button
-            onClick={handleOpenAddForm}
-            className="flex items-center px-4 py-2.5 rounded-xl bg-medical-500 hover:bg-medical-600 text-white text-xs sm:text-sm font-bold shadow-md shadow-medical-500/25 transition-all"
-          >
-            <Plus className="h-4.5 w-4.5 mr-2" />
-            {t('adminAddBtn')}
-          </button>
-        )}
+      <div className="border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
+        <ModuleHeader
+          badge="MediVerse Catalog Admin"
+          title={t('adminTitle')}
+          subtitle="Configure and manage clinical database entities."
+          rightContent={
+            !isFormOpen ? (
+              <button
+                onClick={handleOpenAddForm}
+                className="flex items-center px-4 py-2.5 rounded-xl bg-medical-500 hover:bg-medical-600 text-white text-xs sm:text-sm font-bold shadow-md shadow-medical-500/25 transition-all"
+              >
+                <Plus className="h-4.5 w-4.5 mr-2" />
+                {t('adminAddBtn')}
+              </button>
+            ) : null
+          }
+        />
       </div>
 
       {/* Messages */}

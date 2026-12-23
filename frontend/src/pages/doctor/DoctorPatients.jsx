@@ -5,6 +5,7 @@ import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { Users, Search, Activity, Droplet, ArrowRight, X, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BlurText, ThemedSpotlightCard, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const it = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
@@ -93,8 +94,17 @@ const DoctorPatients = () => {
       {/* Header */}
       <motion.div variants={it} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Medical Management</p>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">My Patients</h1>
+          <p className="text-sm font-semibold mb-1 uppercase tracking-wider">
+            <ShinyText text="Medical Management" speed={3.5} color="#94a3b8" shineColor="#14b8a6" />
+          </p>
+          <BlurText
+            text="My Patients"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-2xl font-black text-slate-900 dark:text-white"
+          />
         </div>
         <div className="relative w-full sm:w-64">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Terminal, Shield, Cpu, RefreshCw, Layers, CheckCircle, Flame, Server, Database, Zap, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { API_BASE } from '../utils/api';
+import { BlurText, StatCountUp, ThemedSpotlightCard, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 export default function DeveloperDashboard() {
   const { isTamil } = useLanguage();
@@ -76,12 +77,22 @@ export default function DeveloperDashboard() {
             <Cpu className="h-8 w-8" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-wide bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-400 bg-clip-text text-transparent">
-              {isTamil ? 'AI சுய-குணப்படுத்தும் கன்சோல்' : 'AI Self-Healing Cockpit'}
-            </h1>
+            <BlurText
+              text={isTamil ? 'AI சுய-குணப்படுத்தும் கன்சோல்' : 'AI Self-Healing Cockpit'}
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className="text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-cyan-300"
+            />
             <p className="text-xs text-slate-400 mt-1 flex items-center font-mono">
               <span className="w-2 h-2 rounded-full bg-cyan-500 mr-2 animate-ping" />
-              SYSTEM TELEMETRY STATUS REPORT // ACTIVE ON LOCALHOST
+              <ShinyText
+                text={`SYSTEM TELEMETRY STATUS REPORT // GEMINI ${servers.geminiConfigured ? 'CONNECTED' : 'STANDBY'}`}
+                speed={3.2}
+                color="#94a3b8"
+                shineColor="#22d3ee"
+              />
             </p>
           </div>
         </div>
@@ -149,18 +160,18 @@ export default function DeveloperDashboard() {
         </div>
 
         {/* Core Status Card - API Latency */}
-        <div className="glass-panel border border-slate-800/80 bg-slate-950/50 rounded-2xl p-5 hover:border-pink-500/20 transition-all flex items-center gap-4.5">
+        <ThemedSpotlightCard theme="dark" spotlightColor="rgba(236, 72, 153, 0.25)" className="glass-panel border border-slate-800/80 bg-slate-950/50 rounded-2xl p-5 hover:border-pink-500/20 transition-all flex items-center gap-4.5">
           <div className="p-3 rounded-xl bg-pink-500/10 text-pink-400">
             <Zap className="h-6 w-6 animate-pulse" />
           </div>
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-mono">HEALTH INDEX / RTT</span>
             <span className="text-lg font-extrabold text-slate-100 flex items-center gap-1.5 mt-0.5 font-mono">
-              {stats.latencyMs} ms
+              <StatCountUp value={Number(stats?.latencyMs) || 0} suffix=" ms" />
             </span>
-            <span className="text-[9px] text-emerald-400 block font-mono mt-0.5">{stats.systemHealthPct}% RELIABLE</span>
+            <span className="text-[9px] text-emerald-400 block font-mono mt-0.5">{stats?.systemHealthPct || 99.9}% RELIABLE</span>
           </div>
-        </div>
+        </ThemedSpotlightCard>
 
       </div>
 

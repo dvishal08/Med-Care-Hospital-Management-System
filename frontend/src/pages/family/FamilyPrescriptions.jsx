@@ -10,6 +10,7 @@ import {
 import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -197,32 +198,31 @@ const FamilyPrescriptions = () => {
     <div className="space-y-6">
 
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Family Prescriptions</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            View and manage prescription histories for your linked family members.
-          </p>
-        </div>
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search prescriptions..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="input-field pl-9 pr-8 py-2 w-48 text-sm"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-      </div>
+      <ModuleHeader
+        badge="Family Medication Tracker"
+        title="Family Prescriptions"
+        subtitle="View and manage prescription histories for your linked family members."
+        rightContent={
+          <div className="relative">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search prescriptions..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="input-field pl-9 pr-8 py-2 w-48 text-sm"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        }
+      />
 
       {/* ── Member Selector Bar ── */}
       {loadingMembers ? (

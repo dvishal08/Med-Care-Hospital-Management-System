@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { API_BASE, BACKEND_ORIGIN } from '../utils/api';
+import { ShinyText, ThemedSpotlightCard } from '../../components/reactbits/MedcareModulePrimitives';
 
 const MEDICINE_CATEGORY_MAP = {
   'Paracetamol': 'fever',
@@ -191,9 +192,14 @@ export default function SearchPage({ onSelectMedicine, setActivePage }) {
       <div className="relative z-10">
         {results.length > 0 ? (
           <div className="space-y-6">
-            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center">
-              <Sparkles className="h-5 w-5 text-medical-500 mr-2 animate-pulse" />
-              {isTamil ? 'தேடல் முடிவுகள்' : 'Search Results'} ({results.length})
+            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-medical-500 mr-1 animate-pulse" />
+              <ShinyText
+                text={`${isTamil ? 'தேடல் முடிவுகள்' : 'Search Results'} (${results.length})`}
+                speed={3.2}
+                color="#38bdf8"
+                shineColor="#ffffff"
+              />
             </h3>
             
             {/* RICH RESONSIVE CARDS GRID */}

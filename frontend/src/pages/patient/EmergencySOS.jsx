@@ -6,6 +6,7 @@ import {
   CheckCircle2, User, Radio, Siren, X, Navigation, Star
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader, ThemedSpotlightCard, ModuleReveal, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const STAGES = [
   { key: 'received', label: 'Request Received', desc: 'Your SOS has been sent and your GPS location transmitted.', icon: CheckCircle2 },
@@ -207,18 +208,19 @@ const EmergencySOS = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Emergency Assistance</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">In a critical situation? Activate SOS for instant ambulance dispatch.</p>
-      </div>
+      <ModuleHeader
+        badge="24/7 Critical Response"
+        title="Emergency Assistance"
+        subtitle="In a critical situation? Activate SOS for instant ambulance dispatch."
+      />
 
       <AnimatePresence mode="wait">
         {phase === 'idle' ? (
           /* ── IDLE STATE ── */
-          <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <ModuleReveal key="idle" delay={0.05}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* SOS Button Panel */}
-              <div className="glass-card rounded-3xl p-8 flex flex-col items-center text-center border-2 border-red-100 dark:border-red-900/30">
+              <ThemedSpotlightCard spotlightColor="rgba(239, 68, 68, 0.18)" className="rounded-3xl p-8 flex flex-col items-center text-center border-2 border-red-100 dark:border-red-900/30">
                 <div className="relative mb-8">
                   {/* Triple pulsing rings */}
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -232,25 +234,27 @@ const EmergencySOS = () => {
                   </div>
 
                   {/* Main SOS button */}
-                  <button
-                    onClick={activate}
-                    className="relative z-10 w-40 h-40 rounded-full text-white font-black flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-red-500/50 mt-8 ml-8"
-                    style={{
-                      background: 'linear-gradient(145deg, #ef4444, #b91c1c)',
-                      boxShadow: '0 0 0 8px rgba(239,68,68,0.15), 0 8px 32px rgba(239,68,68,0.5), inset 0 1px 0 rgba(255,255,255,0.2)',
-                    }}
-                  >
-                    <HeartPulse size={36} className="animate-pulse" />
-                    <span className="text-2xl tracking-widest">SOS</span>
-                    <span className="text-red-200 text-xs font-medium tracking-wide">PRESS FOR HELP</span>
-                  </button>
+                  <Magnet padding={40} magnetStrength={2.5}>
+                    <button
+                      onClick={activate}
+                      className="relative z-10 w-40 h-40 rounded-full text-white font-black flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-red-500/50 mt-8 ml-8"
+                      style={{
+                        background: 'linear-gradient(145deg, #ef4444, #b91c1c)',
+                        boxShadow: '0 0 0 8px rgba(239,68,68,0.15), 0 8px 32px rgba(239,68,68,0.5), inset 0 1px 0 rgba(255,255,255,0.2)',
+                      }}
+                    >
+                      <HeartPulse size={36} className="animate-pulse" />
+                      <span className="text-2xl tracking-widest">SOS</span>
+                      <span className="text-red-200 text-xs font-medium tracking-wide">PRESS FOR HELP</span>
+                    </button>
+                  </Magnet>
                 </div>
 
                 <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">Emergency SOS</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
                   Instantly alerts our dispatch center. An ambulance will be sent to your GPS location within minutes.
                 </p>
-              </div>
+              </ThemedSpotlightCard>
 
               {/* Info Cards */}
               <div className="space-y-4">
@@ -290,7 +294,7 @@ const EmergencySOS = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </ModuleReveal>
         ) : (
           /* ── ACTIVE STATE ── */
           <motion.div key="active" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>

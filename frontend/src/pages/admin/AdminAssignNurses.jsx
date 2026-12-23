@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { HeartPulse, User, Calendar, AlertCircle, CheckCircle2, ShieldPlus } from 'lucide-react';
+import { BlurText, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AdminAssignNurses = () => {
   const [patients, setPatients] = useState([]);
@@ -74,7 +75,17 @@ const AdminAssignNurses = () => {
           <ShieldPlus size={24} />
         </div>
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Assign Nurse</h1>
+          <p className="text-[10px] font-black uppercase tracking-widest mb-0.5">
+            <ShinyText text="Ward Staffing Control" speed={3.5} color="#94a3b8" shineColor="#8b5cf6" />
+          </p>
+          <BlurText
+            text="Assign Nurse"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-2xl font-black text-slate-900 dark:text-white"
+          />
           <p className="text-sm text-slate-500">Directly assign nurses to patients across the hospital</p>
         </div>
       </div>

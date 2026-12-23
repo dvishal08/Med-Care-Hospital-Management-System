@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mockDb = require('./mockDb');
+const geminiService = require('./geminiService');
 
 // Helper to authenticate mock user from token or headers
 function getMockUser(req) {
@@ -916,73 +917,68 @@ router.post('/medicines/scan', (req, res) => {
   });
 });
 
-router.post('/ai/analyze-raw', (req, res) => {
-  const text = String(req.body.text || 'Scanned Medicine').trim();
-  const fallbackName = text.split(/\s+/).slice(0, 3).join(' ') || 'Unlisted Medicine';
-  res.json({
-    matchType: 'ai-mock',
-    medicine: {
-      id: `ai-${Date.now()}`,
-      _id: `ai-${Date.now()}`,
-      name: fallbackName,
-      nameTa: fallbackName,
-      genericName: 'Detected Label Formulation',
-      genericNameTa: 'கண்டறியப்பட்ட மருந்து மூலக்கூறு',
-      manufacturer: 'Verify on Packaging',
-      manufacturerTa: 'மருந்து அட்டையில் சரிபார்க்கவும்',
-      price: 0,
-      isDangerous: false,
-      type: 'Tablet',
-      detailsEn: {
-        usage: `AI scanned text "${text.substring(0, 80)}". Please verify exact indication with a licensed pharmacist.`,
-        dosage: 'Follow the prescription label or attending physician directions.',
-        sideEffects: 'Monitor for rash, drowsiness, or stomach upset.',
-        warnings: 'Always confirm expiry date and active ingredients before consumption.',
-        ageLimit: 'Confirm age-appropriate dosage with a doctor.',
-        pregnancySafety: 'Consult OB-GYN before taking during pregnancy.',
-        storageInstructions: 'Store in a cool, dry place below 25°C.',
-        expiryAwareness: 'Check printed EXP date on blister foil.',
-        foodRelation: 'Confirm whether to take before or after meals.',
-        howItWorks: 'Consult clinical reference or pharmacist for mechanism of action.',
-        bodyImpact: 'brain'
-      },
-      detailsTa: {
-        usage: `ஸ்கேன் செய்யப்பட்ட உரை: "${text.substring(0, 80)}". மருந்தாளரிடம் சரிபார்க்கவும்.`,
-        dosage: 'மருத்துவர் பரிந்துரைத்த அளவைப் பின்பற்றவும்.',
-        sideEffects: 'தோல் தடிப்பு அல்லது குமட்டல் ஏற்பட்டால் மருத்துவரை அணுகவும்.',
-        warnings: 'காலாவதி தேதியை சரிபார்க்கவும்.',
-        ageLimit: 'மருத்துவரிடம் வயதுக்கு ஏற்ற அளவை உறுதிப்படுத்தவும்.',
-        pregnancySafety: 'கர்ப்ப காலத்தில் மருத்துவர் ஆலோசனை அவசியம்.',
-        storageInstructions: '25°C-க்கு கீழ் உலர்ந்த இடத்தில் வைக்கவும்.',
-        expiryAwareness: 'காலாவதி தேதியை சரிபார்க்கவும்.',
-        foodRelation: 'உணவுக்கு முன் அல்லது பின் எடுக்க வேண்டுமா என சரிபார்க்கவும்.',
-        howItWorks: 'மருத்துவர் அல்லது மருந்தாளரிடம் ஆலோசிக்கவும்.',
-        bodyImpact: 'brain'
-      }
-    }
-  });
-});
-
-router.post('/ai/scan', (req, res) => {
-  const first = (mockDb.data.catalog_medicines || [])[0] || null;
-  res.json({ success: true, medicine: first });
-});
-
-router.post('/ai/chat', (req, res) => {
-  const { message, medicineContext, medicineId, language } = req.body;
-  const med = medicineContext || (medicineId ? (mockDb.data.catalog_medicines || []).find(m => String(m.id) === String(medicineId) || String(m._id) === String(medicineId)) : null);
-  const isTamil = language === 'ta';
-  let reply;
-  if (med) {
-    reply = isTamil
-      ? `${med.nameTa || med.name} (${med.genericNameTa || med.genericName}) பற்றிய வழிகாட்டுதல்: ${med.detailsTa?.dosage || 'மருத்துவர் பரிந்துரைத்த அளவைப் பின்பற்றவும்.'} எச்சரிக்கை: ${med.detailsTa?.warnings || 'மருத்துவர் ஆலோசனை அவசியம்.'}`
-      : `Based on clinical pharmacological guidelines for ${med.name} (${med.genericName}): ${med.detailsEn?.dosage || 'Follow the prescribed dosage instructions.'} Warning: ${med.detailsEn?.warnings || 'Consult your physician if any rash or stomach upset occurs.'}`;
-  } else {
-    reply = isTamil
-      ? `வணக்கம்! நான் உங்கள் Medcare AI மருந்தாளர். "${message}" குறித்து: மருத்துவர் பரிந்துரைத்த அளவு மற்றும் நேரத்தை தவறாமல் பின்பற்றவும்.`
-      : `Hello! I am your Medcare AI Pharmacist. Regarding "${message}": Ensure adequate hydration and adhere to prescribed dosing intervals. Always verify allergies before starting new medications.`;
+router.post('/ai/analyze-raw', async (req, res) => {
+  try {
+    const text = String(req.body?.text || 'Scanned Medicine').trim();
+    const result = await geminiService.analyzeMedicineTextWithGemini({ text });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  res.json({ reply });
+});
+
+router.post('/ai/scan', async (req, res) => {
+  try {
+    const text = String(req.body?.text || '').trim();
+    if (text) {
+      const list = mockDb.data.catalog_medicines || [];
+      const upper = text.toUpperCase();
+      const matched = list.find(
+        (m) => (m.name && upper.includes(m.name.toUpperCase())) || (m.genericName && upper.includes(m.genericName.toUpperCase()))
+      );
+      if (matched) {
+        return res.json({ success: true, matchType: 'database', medicine: { ...matched, _id: matched.id } });
+      }
+      const analyzed = await geminiService.analyzeMedicineTextWithGemini({ text });
+      return res.json({ success: true, ...analyzed });
+    }
+    const first = (mockDb.data.catalog_medicines || [])[0] || null;
+    res.json({ success: true, medicine: first });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/ai/chat', async (req, res) => {
+  try {
+    const { message, medicineContext, medicineId, language, mode, history } = req.body || {};
+    if (!message || !String(message).trim()) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    if (mode === 'first_aid') {
+      const aiRes = await geminiService.generateFirstAidChat({ message, history, language });
+      return res.json({ ...aiRes, reply: aiRes.response });
+    }
+
+    const med =
+      medicineContext ||
+      (medicineId
+        ? (mockDb.data.catalog_medicines || []).find(
+            (m) => String(m.id) === String(medicineId) || String(m._id) === String(medicineId)
+          )
+        : null);
+
+    if (med) {
+      const aiRes = await geminiService.generateMedicineChat({ message, medicine: med, history, language });
+      return res.json({ ...aiRes, reply: aiRes.response });
+    }
+
+    const aiRes = await geminiService.generateFirstAidChat({ message, history, language });
+    return res.json({ ...aiRes, reply: aiRes.response });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ══════════════════════════════════════════════

@@ -353,3 +353,81 @@ describe('POST /api/auth/google-sync', () => {
     expect(res.body.profile).toEqual(mockProfile);
   });
 });
+
+describe('Demo Mock Credentials, Mock Data & Google Gemini AI endpoints', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.GEMINI_API_KEY = 'PASTE_YOUR_GEMINI_API_KEY_HERE';
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('authenticates valid mock credentials for Patient and serves populated mock appointments & doctors', async () => {
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'patient@medcare.com', password: 'Patient@123', role: 'Patient' });
+
+    expect(loginRes.statusCode).toEqual(200);
+    expect(loginRes.body.success).toBe(true);
+    expect(loginRes.body.isMock).toBe(true);
+    expect(loginRes.body.session.access_token).toBeTruthy();
+
+    const token = loginRes.body.session.access_token;
+    const docsRes = await request(app).get('/api/doctors').set('Authorization', `Bearer ${token}`);
+    expect(docsRes.statusCode).toEqual(200);
+    expect(Array.isArray(docsRes.body.doctors)).toBe(true);
+    expect(docsRes.body.doctors.length).toBeGreaterThanOrEqual(5);
+
+    const aptRes = await request(app).get('/api/appointments').set('Authorization', `Bearer ${token}`);
+    expect(aptRes.statusCode).toEqual(200);
+    expect(Array.isArray(aptRes.body.appointments)).toBe(true);
+    expect(aptRes.body.appointments.length).toBeGreaterThan(0);
+
+    const meRes = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(meRes.statusCode).toEqual(200);
+    expect(meRes.body.profile.role).toBe('Patient');
+  });
+
+  it('rejects mock credential login with 403 if wrong portal role is chosen', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'patient@medcare.com', password: 'Patient@123', role: 'Doctor' });
+    expect(res.statusCode).toEqual(403);
+  });
+
+  it('falls back gracefully on /api/ai/chat first_aid mode when GEMINI_API_KEY is unconfigured', async () => {
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .send({ mode: 'first_aid', message: 'I have chest pain' });
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.urgent).toBe(true);
+    expect(res.body.source).toBe('fallback');
+    expect(res.body.response).toMatch(/emergency|108|SOS/i);
+  });
+
+  it('calls Google Gemini generateContent when GEMINI_API_KEY is configured in env', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTestLiveKeyForUnitTest';
+    global.fetch = jest.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: 'Stay calm, rinse mild burn under cool water for 15 minutes.' }] } }],
+      }),
+    });
+
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .send({ mode: 'first_aid', message: 'Minor kitchen burn on finger' });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.source).toBe('gemini');
+    expect(res.body.response).toContain('cool water');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [fetchUrl, fetchInit] = global.fetch.mock.calls[0];
+    expect(fetchUrl).toMatch(/generativelanguage\.googleapis\.com/);
+    expect(fetchInit.headers['x-goog-api-key']).toBe('AIzaSyTestLiveKeyForUnitTest');
+  });
+});

@@ -9,6 +9,7 @@ import {
   Calendar, Clock, MapPin, Video, Search, Plus,
   MoreHorizontal, CheckCircle2, XCircle, ChevronRight, Filter, X, FileText
 } from 'lucide-react';
+import { ModuleHeader, StatCountUp, ThemedSpotlightCard, ModuleReveal, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const STATUS_CONFIG = {
   upcoming: { label: 'Upcoming', badge: 'badge-blue', dot: 'bg-blue-500' },
@@ -136,17 +137,21 @@ const Appointments = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">My Appointments</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Track and manage all your medical visits.</p>
-        </div>
-        <button className="btn-primary" onClick={() => setShowModal(true)}>
-          <Plus size={16} /> Book Appointment
-        </button>
-      </div>
+      <ModuleHeader
+        badge="Care Schedule"
+        title="My Appointments"
+        subtitle="Track and manage all your medical visits."
+        rightContent={
+          <Magnet padding={36} magnetStrength={3}>
+            <button className="btn-primary" onClick={() => setShowModal(true)}>
+              <Plus size={16} /> Book Appointment
+            </button>
+          </Magnet>
+        }
+      />
 
       {/* Stats Row */}
+      <ModuleReveal delay={0.05}>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {FILTERS.map(f => (
           <button
@@ -158,11 +163,14 @@ const Appointments = () => {
                 : 'border-transparent glass-card hover:border-slate-200 dark:hover:border-slate-700'
             }`}
           >
-            <p className={`text-2xl font-black mb-0.5 ${filter === f ? 'text-primary-600 dark:text-primary-400' : 'text-slate-900 dark:text-white'}`}>{counts[f]}</p>
+            <p className={`text-2xl font-black mb-0.5 ${filter === f ? 'text-primary-600 dark:text-primary-400' : 'text-slate-900 dark:text-white'}`}>
+              <StatCountUp value={counts[f]} />
+            </p>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 capitalize">{f === 'all' ? 'Total' : f}</p>
           </button>
         ))}
       </div>
+      </ModuleReveal>
 
       {/* Search bar */}
       <div className="flex gap-3">

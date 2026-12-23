@@ -7,6 +7,7 @@ import {
   AlertOctagon, Info, Heart, Calendar, Landmark, Coins, 
   ShieldAlert, Sparkles, HelpCircle, Utensils, Award, ShieldClose, AlertCircle 
 } from 'lucide-react';
+import { BlurText, ModuleReveal } from '../../components/reactbits/MedcareModulePrimitives';
 
 export default function MedicineDetails({ medicine }) {
   const { isTamil, t } = useLanguage();
@@ -103,11 +104,17 @@ export default function MedicineDetails({ medicine }) {
             )}
           </div>
           
-          <h2 className={`text-2xl font-black leading-tight flex items-center gap-1.5 justify-center
-            ${isMelatonin ? 'text-white shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'text-slate-900 dark:text-slate-100'}`}>
-            {isMelatonin && <Sparkles className="w-5 h-5 text-purple-400" />}
-            {isTamil ? medicine.nameTa : medicine.name}
-          </h2>
+          <div className="flex items-center gap-1.5 justify-center">
+            {isMelatonin && <Sparkles className="w-5 h-5 text-purple-400 shrink-0" />}
+            <BlurText
+              text={String((isTamil ? medicine.nameTa : medicine.name) || '')}
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className={`text-2xl font-black leading-tight justify-center ${isMelatonin ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}
+            />
+          </div>
           
           <p className={`text-xs font-bold mt-1.5 ${isMelatonin ? 'text-purple-300' : 'text-medical-600 dark:text-medical-400'}`}>
             {isTamil ? medicine.genericNameTa : medicine.genericName}

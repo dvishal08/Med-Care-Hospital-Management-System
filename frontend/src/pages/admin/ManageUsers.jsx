@@ -10,6 +10,7 @@ import {
   Edit2, Save
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const it = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.28 } } };
@@ -169,15 +170,16 @@ const ManageUsers = () => {
     <div className="space-y-6 relative min-h-[calc(100vh-140px)]">
       {/* Top Header */}
       <motion.div variants={it} initial="hidden" animate="show">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Hospital Administration</p>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">Manage Patients</h1>
-          </div>
-          <button onClick={fetchUsers} className="btn-secondary py-2 text-sm flex items-center gap-2">
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh List
-          </button>
-        </div>
+        <ModuleHeader
+          badge="Hospital Administration"
+          title="Manage Patients"
+          subtitle="Manage patient directories, nurse assignments, and health profiles."
+          rightContent={
+            <button onClick={fetchUsers} className="btn-secondary py-2 text-sm flex items-center gap-2">
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh List
+            </button>
+          }
+        />
       </motion.div>
 
       {/* Main Directory Area */}

@@ -1,7 +1,11 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
+const mockDb = require('./mockDb');
+const mockRouter = require('./mockRouter');
+const geminiService = require('./geminiService');
 
 dotenv.config();
 
@@ -166,15 +170,84 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// ── JWT Auth Middleware (validates Supabase JWT) ──
+// ── Demo / Mock Credentials (signed HS256 JWT routed via persistent mockDb) ──
+const MOCK_CREDENTIALS = {
+  'patient@medcare.com': { password: 'Patient@123', profileId: 'mock-patient-id', role: 'Patient' },
+  'family@medcare.com':  { password: 'Family@123',  profileId: 'mock-family-id',  role: 'Family' },
+  'doctor@medcare.com':  { password: 'Doctor@123',  profileId: 'mock-doctor-id',  role: 'Doctor' },
+  'nurse@medcare.com':   { password: 'Nurse@123',   profileId: 'mock-nurse-id',   role: 'Nurse' },
+  'driver@medcare.com':  { password: 'Driver@123',  profileId: 'mock-driver-id',  role: 'Ambulance Driver' },
+  'admin@medcare.com':   { password: 'Admin@123',   profileId: 'mock-admin-id',   role: 'Admin' },
+};
+
+function getJwtSecret() {
+  return (process.env.JWT_SECRET || 'medcare_jwt_secret_fallback_2026').trim();
+}
+
+function issueMockSession(profile) {
+  const secret = getJwtSecret();
+  const payload = {
+    sub: profile.id,
+    id: profile.id,
+    email: profile.email,
+    role: profile.role,
+    isMock: true,
+  };
+  const access_token = jwt.sign({ ...payload, tokenType: 'access' }, secret, { expiresIn: '12h' });
+  const refresh_token = jwt.sign({ ...payload, tokenType: 'refresh' }, secret, { expiresIn: '7d' });
+  const user = {
+    id: profile.id,
+    email: profile.email,
+    role: profile.role,
+    full_name: profile.full_name,
+    user_metadata: { full_name: profile.full_name, role: profile.role },
+  };
+  return {
+    access_token,
+    refresh_token,
+    token_type: 'bearer',
+    expires_in: 43200,
+    user,
+  };
+}
+
+function tryVerifyMockToken(token, expectedType = null) {
+  if (!token || typeof token !== 'string') return null;
+  try {
+    const decoded = jwt.verify(token, getJwtSecret());
+    if (!decoded || decoded.isMock !== true) return null;
+    if (expectedType && decoded.tokenType && decoded.tokenType !== expectedType) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+// Route data requests for signed-in Demo / Mock sessions through persistent mockRouter
+app.use('/api', (req, res, next) => {
+  if (
+    req.path === '/' ||
+    req.path === '/health' ||
+    req.path === '/dev/status' ||
+    req.path.startsWith('/auth/')
+  ) {
+    return next();
+  }
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const mockDecoded = tryVerifyMockToken(token, 'access');
+  if (mockDecoded) {
+    req.headers['x-user-id'] = mockDecoded.id;
+    req.headers['x-user-role'] = mockDecoded.role;
+    req.isMockSession = true;
+    return mockRouter(req, res, next);
+  }
+  return next();
+});
+
+// ── JWT Auth Middleware (validates Mock HS256 JWT or Supabase JWT) ──
 const authenticate = async (req, res, next) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
-      return res.status(503).json({
-        error: 'Authentication service is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.'
-      });
-    }
-
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
       return res.status(401).json({ error: 'Missing authentication token' });
@@ -183,6 +256,35 @@ const authenticate = async (req, res, next) => {
     const token = authHeader.slice(7).trim();
     if (!token) {
       return res.status(401).json({ error: 'Missing authentication token' });
+    }
+
+    const mockDecoded = tryVerifyMockToken(token, 'access');
+    if (mockDecoded) {
+      const profile =
+        mockDb.getProfile(mockDecoded.id) ||
+        mockDb.getProfileByEmail(mockDecoded.email) || {
+          id: mockDecoded.id,
+          email: mockDecoded.email,
+          full_name: mockDecoded.email?.split('@')[0] || 'Demo User',
+          role: mockDecoded.role || 'Patient',
+        };
+      req.user = {
+        id: profile.id,
+        email: profile.email,
+        role: profile.role,
+        full_name: profile.full_name,
+        user_metadata: { full_name: profile.full_name, role: profile.role },
+      };
+      req.profile = profile;
+      req.token = token;
+      req.isMockSession = true;
+      return next();
+    }
+
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
+      return res.status(503).json({
+        error: 'Authentication service is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.'
+      });
     }
 
     const authClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
@@ -365,6 +467,8 @@ app.get('/api/health', async (req, res) => {
       supabaseConfigured: serviceConfigured,
       anonConfigured: basicConfigured,
       serviceRoleConfigured: serviceConfigured,
+      geminiConfigured: geminiService.isGeminiConfigured(),
+      mockPortalAvailable: true,
       ...(serviceConfigured ? {} : {
         warning: 'SUPABASE_SERVICE_ROLE_KEY is missing or set to an anon key; paste your real service_role secret key for full admin & RLS-bypass backend access.'
       }),
@@ -500,12 +604,6 @@ app.post('/api/auth/register', async (req, res) => {
 // Login (via Supabase — returns real JWT session tokens for API & RLS)
 app.post('/api/auth/login', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
-      return res.status(503).json({
-        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL and SUPABASE_ANON_KEY in Vercel.'
-      });
-    }
-
     const { email, password, role: requestedRole } = req.body || {};
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
@@ -514,6 +612,38 @@ app.post('/api/auth/login', async (req, res) => {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    // Authenticate explicit verified Demo / Mock accounts (wrong passwords do NOT bypass auth)
+    const mockCred = MOCK_CREDENTIALS[normalizedEmail];
+    if (mockCred && password === mockCred.password) {
+      const profile = mockDb.getProfile(mockCred.profileId) || {
+        id: mockCred.profileId,
+        email: normalizedEmail,
+        full_name: `Demo ${mockCred.role}`,
+        role: mockCred.role,
+      };
+      const normalizedProfileRole = normalizeRole(profile.role) || mockCred.role;
+      const expectedRole = normalizeRole(requestedRole);
+      if (expectedRole && normalizedProfileRole !== expectedRole) {
+        return res.status(403).json({
+          error: `This account is registered as "${normalizedProfileRole}". Please sign in through the ${normalizedProfileRole} portal.`
+        });
+      }
+      const session = issueMockSession({ ...profile, role: normalizedProfileRole });
+      return res.json({
+        success: true,
+        isMock: true,
+        session,
+        user: session.user,
+        profile: { ...profile, role: normalizedProfileRole },
+      });
+    }
+
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
+      return res.status(503).json({
+        error: 'Supabase environment variables are missing on the server. Please configure SUPABASE_URL and SUPABASE_ANON_KEY in Vercel.'
+      });
     }
 
     // Authenticate with real Supabase Auth
@@ -578,12 +708,25 @@ app.post('/api/auth/login', async (req, res) => {
 // Refresh Session Token
 app.post('/api/auth/refresh', async (req, res) => {
   try {
-    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
-      return res.status(503).json({ error: 'Authentication service is not configured.' });
-    }
     const { refresh_token } = req.body || {};
     if (!refresh_token) {
       return res.status(400).json({ error: 'Refresh token is required.' });
+    }
+
+    const mockRefresh = tryVerifyMockToken(refresh_token, 'refresh');
+    if (mockRefresh) {
+      const profile = mockDb.getProfile(mockRefresh.id) || {
+        id: mockRefresh.id,
+        email: mockRefresh.email,
+        full_name: mockRefresh.email?.split('@')[0] || 'Demo User',
+        role: mockRefresh.role || 'Patient',
+      };
+      const session = issueMockSession(profile);
+      return res.json({ success: true, isMock: true, session, user: session.user, profile });
+    }
+
+    if (process.env.NODE_ENV !== 'test' && !isSupabaseBasicConfigured()) {
+      return res.status(503).json({ error: 'Authentication service is not configured.' });
     }
 
     const { data, error } = await supabaseAnon.auth.refreshSession({ refresh_token });
@@ -3233,54 +3376,70 @@ app.post('/api/medicines/scan', async (req, res) => {
 });
 
 app.post('/api/ai/scan', async (req, res) => {
-  const text = (req.body?.text || '').trim();
-  if (!text) return res.status(400).json({ error: 'Text is required for scanning' });
-  res.json({
-    extractedName: text.split(/\s+/).slice(0, 3).join(' '),
-    confidence: 0.75,
-    advisory: 'Verify scanned medicine label with your pharmacist or physician before use.',
-  });
+  try {
+    const text = (req.body?.text || '').trim();
+    if (!text) return res.status(400).json({ error: 'Text is required for scanning' });
+
+    if (isSupabaseBasicConfigured()) {
+      const dbClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+      const { data: medicines } = await dbClient.from('mediverse_medicines').select('*');
+      const upper = text.toUpperCase();
+      const match = (medicines || []).find(
+        (m) => (m.name && upper.includes(m.name.toUpperCase())) || (m.genericName && upper.includes(m.genericName.toUpperCase()))
+      );
+      if (match) {
+        return res.json({ success: true, matchType: 'database', medicine: { ...match, _id: match.id }, extractedName: match.name });
+      }
+    }
+
+    const analyzed = await geminiService.analyzeMedicineTextWithGemini({ text });
+    return res.json({ success: true, ...analyzed });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.post('/api/ai/analyze-raw', async (req, res) => {
-  const text = (req.body?.text || '').trim();
-  if (!text) return res.status(400).json({ error: 'Text is required for analysis' });
-  res.json({
-    extractedName: text.split(/\s+/).slice(0, 3).join(' '),
-    confidence: 0.75,
-    advisory: 'Verify scanned medicine label with your pharmacist or physician before use.',
-  });
+  try {
+    const text = (req.body?.text || '').trim();
+    if (!text) return res.status(400).json({ error: 'Text is required for analysis' });
+    const analyzed = await geminiService.analyzeMedicineTextWithGemini({ text });
+    return res.json(analyzed);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.post('/api/ai/chat', async (req, res) => {
   try {
-    const { message, language, medicineContext } = req.body || {};
+    const { message, language, medicineContext, medicineId, mode, history } = req.body || {};
     if (!message || !String(message).trim()) {
       return res.status(400).json({ error: 'Message is required' });
     }
-    const isTamil = language === 'ta';
-    const disclaimer = isTamil
-      ? 'இது தகவல் நோக்கத்திற்காக மட்டுமே. மருத்துவ முடிவுகளுக்கு மருத்துவரை அணுகவும்.'
-      : 'This is for informational purposes only. Please consult a doctor before making medical decisions.';
 
-    if (medicineContext) {
-      const details = (isTamil ? medicineContext.detailsTa : medicineContext.detailsEn) || {};
-      const name = (isTamil ? medicineContext.nameTa : medicineContext.name) || medicineContext.name || 'this medicine';
-      const lower = String(message).toLowerCase();
-      let reply = '';
-      if (/side effect|பக்க/.test(lower) && details.sideEffects) reply = details.sideEffects;
-      else if (/dosage|dose|அளவு/.test(lower) && details.dosage) reply = details.dosage;
-      else if (/warn|danger|எச்சரிக்கை/.test(lower) && details.warnings) reply = details.warnings;
-      else if (/food|eat|உணவு/.test(lower) && details.foodRelation) reply = details.foodRelation;
-      else if (details.usage) reply = `${name}: ${details.usage}`;
-      else reply = isTamil ? `${name} பற்றிய மருத்துவ ஆலோசனைக்கு மருத்துவரை அணுகவும்.` : `Please refer to your prescription for ${name}.`;
-      return res.json({ response: `${reply}\n\n${disclaimer}` });
+    if (mode === 'first_aid') {
+      const aiRes = await geminiService.generateFirstAidChat({ message, history, language });
+      return res.json({ ...aiRes, reply: aiRes.response });
     }
 
-    const genericReply = isTamil
-      ? 'ஒரு மருந்தைத் தேர்ந்தெடுத்து அல்லது ஸ்கேன் செய்து அளவு, பக்க விளைவுகள் மற்றும் எச்சரிக்கைகள் பற்றி கேளுங்கள்.'
-      : 'Select or scan a medicine to ask about dosage, side effects, food interactions, or safety warnings.';
-    res.json({ response: `${genericReply}\n\n${disclaimer}` });
+    let resolvedMed = medicineContext || null;
+    if (!resolvedMed && medicineId && isSupabaseBasicConfigured()) {
+      const dbClient = isServiceRoleConfigured() ? supabase : supabaseAnon;
+      const { data: medRow } = await dbClient
+        .from('mediverse_medicines')
+        .select('*')
+        .eq('id', medicineId)
+        .maybeSingle();
+      if (medRow) resolvedMed = medRow;
+    }
+
+    if (resolvedMed) {
+      const aiRes = await geminiService.generateMedicineChat({ message, medicine: resolvedMed, history, language });
+      return res.json({ ...aiRes, reply: aiRes.response });
+    }
+
+    const aiRes = await geminiService.generateFirstAidChat({ message, history, language });
+    return res.json({ ...aiRes, reply: aiRes.response });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -3308,6 +3467,8 @@ app.get('/api/dev/status', async (req, res) => {
       database: dbStatus,
       databaseType: 'Supabase PostgreSQL',
       serviceRoleConfigured: serviceConfigured,
+      geminiConfigured: geminiService.isGeminiConfigured(),
+      mockPortalAvailable: true,
     },
     latencyMs: Date.now() - start,
     timestamp: new Date().toISOString(),

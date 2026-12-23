@@ -94,7 +94,9 @@ export default function ChatbotWindow({ medicineContext, isMobile }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: queryText,
-          medicineId: medicineContext ? medicineContext._id : null,
+          medicineId: medicineContext ? (medicineContext._id || medicineContext.id) : null,
+          medicineContext: medicineContext || null,
+          history: messages.slice(-6).map((m) => ({ sender: m.sender, text: m.text })),
           language: language
         })
       });
@@ -106,7 +108,7 @@ export default function ChatbotWindow({ medicineContext, isMobile }) {
       const botMsg = {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
-        text: data.response,
+        text: data.response || data.reply || 'Unable to generate response right now.',
         timestamp: new Date()
       };
 

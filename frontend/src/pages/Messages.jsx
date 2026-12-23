@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { Send, Search, Stethoscope, MessageCircle, Clock, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleReveal, BlurText, Magnet } from '../components/reactbits/MedcareModulePrimitives';
 
 const GRADIENTS = [
   'from-violet-500 to-purple-600',
@@ -294,6 +295,7 @@ const Messages = () => {
   );
 
   try { return (
+    <ModuleReveal delay={0.04}>
     <div className="flex h-[calc(100vh-120px)] gap-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700/50">
 
       {/* ─── LEFT PANEL ─── */}
@@ -301,9 +303,14 @@ const Messages = () => {
         <div className="p-5 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 mb-3">
             {role === 'Patient' ? <Stethoscope size={18} className="text-violet-500" /> : <Users size={18} className="text-violet-500" />}
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              {role === 'Patient' ? 'Contacts' : role === 'Family' ? 'Linked Patients' : 'Patients'} ({user?.id?.slice(0, 8)})
-            </h2>
+            <BlurText
+              text={`${role === 'Patient' ? 'Contacts' : role === 'Family' ? 'Linked Patients' : 'Patients'} (${user?.id?.slice(0, 8) || ''})`}
+              trigger="load"
+              animateBy="words"
+              delay={40}
+              stepDuration={0.2}
+              className="text-lg font-black text-slate-900 dark:text-white"
+            />
           </div>
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -485,6 +492,7 @@ const Messages = () => {
         )}
       </div>
     </div>
+    </ModuleReveal>
   );
   } catch (err) {
     return (

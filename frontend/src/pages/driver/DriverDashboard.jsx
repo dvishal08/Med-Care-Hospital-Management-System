@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import api from '../../lib/axios';
 import { Car, MapPin, AlertTriangle, Clock, CheckCircle2, XCircle, Phone, Radio, TrendingUp, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BlurText, StatCountUp, ThemedSpotlightCard, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const PRIO = {
   P1: { badge: 'badge-rose',   dot: 'bg-rose-500',   label: 'Priority 1' },
@@ -127,8 +128,18 @@ const DriverDashboard = () => {
           <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.12), transparent 60%)' }} />
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-2"><Car size={17} className="text-amber-300" /><span className="text-amber-200 text-sm font-semibold">Unit #A-421 · BLS Ambulance</span></div>
-              <h1 className="text-2xl md:text-3xl font-black mb-1.5">{user?.user_metadata?.full_name || 'James Wilson'}</h1>
+              <div className="flex items-center gap-2 mb-2">
+                <Car size={17} className="text-amber-300" />
+                <ShinyText text="Unit #A-421 · BLS Ambulance" speed={3.5} color="#fde68a" shineColor="#ffffff" className="text-sm font-semibold" />
+              </div>
+              <BlurText
+                text={user?.user_metadata?.full_name || 'Michael Driver'}
+                trigger="load"
+                animateBy="words"
+                delay={45}
+                stepDuration={0.22}
+                className="text-2xl md:text-3xl font-black mb-1.5 text-white"
+              />
               <p className="text-amber-100 text-sm">Ambulance Driver · 5 yrs exp</p>
             </div>
             <div className="flex gap-2">
@@ -168,13 +179,17 @@ const DriverDashboard = () => {
             const Icon = s.icon;
             return (
               <motion.div key={s.label} variants={it}>
-                <div className="stat-card h-full">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-2 bg-gradient-to-br ${s.grad}`}>
-                    <Icon size={16} className="text-white" />
+                <ThemedSpotlightCard spotlightColor="rgba(245, 158, 11, 0.16)" className="rounded-2xl h-full">
+                  <div className="stat-card h-full !border-0 !shadow-none !bg-transparent">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-2 bg-gradient-to-br ${s.grad}`}>
+                      <Icon size={16} className="text-white" />
+                    </div>
+                    <p className="text-xl font-black text-slate-900 dark:text-white">
+                      {typeof s.value === 'number' ? <StatCountUp value={s.value} /> : s.value}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{s.label}</p>
                   </div>
-                  <p className="text-xl font-black text-slate-900 dark:text-white">{s.value}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{s.label}</p>
-                </div>
+                </ThemedSpotlightCard>
               </motion.div>
             );
           })}

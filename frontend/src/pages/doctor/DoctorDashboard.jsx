@@ -5,6 +5,7 @@ import api from '../../lib/axios';
 import { Users, Calendar, Activity, Clock, TrendingUp, Star, Video, ArrowUpRight, CheckCircle2, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
+import { BlurText, StatCountUp, ThemedSpotlightCard, Magnet, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const STATUS = {
   completed:  { label: 'Done',        badge: 'badge-emerald' },
@@ -184,13 +185,24 @@ const DoctorDashboard = () => {
       <div className="hero-teal rounded-3xl p-6 md:p-8 text-white">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <p className="text-teal-200 text-sm font-medium mb-1">Good morning 👨‍⚕️</p>
-            <h1 className="text-2xl md:text-3xl font-black mb-2">{user?.user_metadata?.full_name || 'Doctor'}</h1>
+            <p className="text-teal-200 text-sm font-medium mb-1">
+              <ShinyText text="Good morning 👨‍⚕️" speed={3.5} color="#99f6e4" shineColor="#ffffff" />
+            </p>
+            <BlurText
+              text={user?.user_metadata?.full_name || 'Doctor'}
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className="text-2xl md:text-3xl font-black mb-2 text-white"
+            />
             <p className="text-teal-100 text-sm max-w-md">You have <span className="font-bold text-white">{todayAppts.length} appointments</span> today.</p>
           </div>
-          <button className="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all shrink-0">
-            <Video size={15} /> Start Online Consult
-          </button>
+          <Magnet padding={30} magnetStrength={2.5}>
+            <button className="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all shrink-0">
+              <Video size={15} /> Start Online Consult
+            </button>
+          </Magnet>
         </div>
       </div>
     </motion.div>
@@ -206,14 +218,16 @@ const DoctorDashboard = () => {
         const Icon = s.icon;
         return (
           <motion.div key={s.label} variants={it}>
-            <div className="stat-card">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gradient-to-br ${s.grad}`}>
-                <Icon size={18} className="text-white" />
+            <ThemedSpotlightCard spotlightColor="rgba(13, 148, 136, 0.16)" className="rounded-2xl">
+              <div className="stat-card !border-0 !shadow-none !bg-transparent">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gradient-to-br ${s.grad}`}>
+                  <Icon size={18} className="text-white" />
+                </div>
+                <p className="text-2xl font-black text-slate-900 dark:text-white mb-0.5"><StatCountUp value={s.value} /></p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">{s.label}</p>
+                <p className="text-[11px] font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1"><TrendingUp size={10} /> {s.trend}</p>
               </div>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mb-0.5">{s.value}</p>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">{s.label}</p>
-              <p className="text-[11px] font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1"><TrendingUp size={10} /> {s.trend}</p>
-            </div>
+            </ThemedSpotlightCard>
           </motion.div>
         );
       })}

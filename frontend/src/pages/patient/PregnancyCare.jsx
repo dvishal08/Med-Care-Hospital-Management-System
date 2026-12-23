@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/authStore';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import { BlurText, ShinyText, ThemedSpotlightCard, ModuleReveal } from '../../components/reactbits/MedcareModulePrimitives';
 
 // Baby growth Fruit comparison mapping
 const BABY_GROWTH_DATA = {
@@ -653,7 +654,14 @@ export default function PregnancyCare() {
           <div className="w-16 h-16 rounded-3xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto text-violet-600 mb-4 animate-bounce">
             <Baby size={32} />
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white">Maternity Monitoring Hub</h1>
+          <BlurText
+            text="Maternity Monitoring Hub"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-3xl font-black text-slate-900 dark:text-white justify-center"
+          />
           <p className="text-slate-500 dark:text-slate-400 mt-2">Select a linked family member to monitor pregnancy progress, trackers, and medical updates.</p>
         </div>
 
@@ -691,7 +699,14 @@ export default function PregnancyCare() {
               <Baby size={24} />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white">Maternity & Pregnancy Registration</h1>
+              <BlurText
+                text="Maternity & Pregnancy Registration"
+                trigger="load"
+                animateBy="words"
+                delay={45}
+                stepDuration={0.22}
+                className="text-2xl font-black text-slate-900 dark:text-white"
+              />
               <p className="text-sm text-slate-500 dark:text-slate-400">Enter your clinical parameters to unlock clinical timeline trackers and pregnancy passport access.</p>
             </div>
           </div>
@@ -876,12 +891,20 @@ export default function PregnancyCare() {
     <div className="max-w-7xl mx-auto p-4 space-y-6">
       
       {/* Title Header with gradient backblur */}
+      <ModuleReveal delay={0.04}>
       <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-tr from-violet-600/90 to-teal-600/90 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="relative z-10 space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-widest text-teal-100">
-            <Sparkles size={11} /> Serenity Medical Suite
+            <Sparkles size={11} /> <ShinyText text="Serenity Medical Suite" speed={3} color="#ccfbf1" shineColor="#ffffff" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Pregnancy & Maternity Hub</h1>
+          <BlurText
+            text="Pregnancy & Maternity Hub"
+            trigger="load"
+            animateBy="words"
+            delay={50}
+            stepDuration={0.22}
+            className="text-3xl sm:text-4xl font-black tracking-tight text-white"
+          />
           <p className="text-teal-50 dark:text-teal-100 text-sm max-w-xl">
             {isFamilyView ? `You are currently monitoring ${registration?.husband_name ? 'your wife' : 'linked family member'}'s pregnancy journey.` : 'Track your baby\'s weekly metrics, synchronize wearables, schedule vitamins, and consult OB/GYN instantly.'}
           </p>
@@ -907,6 +930,7 @@ export default function PregnancyCare() {
           <Baby size={280} />
         </div>
       </div>
+      </ModuleReveal>
 
       {/* Tabs list (violet/teal capsule pills style) */}
       <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar">

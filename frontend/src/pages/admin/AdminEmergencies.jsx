@@ -7,6 +7,7 @@ import {
 import api from '../../lib/axios';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
+import { BlurText, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AdminEmergencies = () => {
   const [emergencies, setEmergencies] = useState([]);
@@ -83,7 +84,19 @@ const AdminEmergencies = () => {
             <div className="p-3 bg-red-500/10 rounded-2xl">
               <ShieldAlert className="w-6 h-6 text-red-500" />
             </div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Emergency Command Center</h1>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest mb-0.5">
+                <ShinyText text="Real-Time Emergency Operations" speed={3} color="#f87171" shineColor="#ffffff" />
+              </p>
+              <BlurText
+                text="Emergency Command Center"
+                trigger="load"
+                animateBy="words"
+                delay={45}
+                stepDuration={0.22}
+                className="text-3xl font-bold text-slate-900 dark:text-white"
+              />
+            </div>
           </div>
           <p className="text-slate-500 dark:text-slate-400">Monitor all hospital emergencies, fleet telemetry, and response analytics in real-time.</p>
         </div>

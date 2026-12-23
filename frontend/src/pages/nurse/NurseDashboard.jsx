@@ -4,6 +4,7 @@ import api from '../../lib/axios';
 import { useAuthStore } from '../../store/authStore';
 import { Users, Clock, CheckCircle2, AlertCircle, ArrowUpRight, Activity, TrendingUp, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BlurText, StatCountUp, ThemedSpotlightCard, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const it = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
@@ -71,8 +72,17 @@ const NurseDashboard = () => {
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 75% 50%, rgba(255,255,255,0.12), transparent 60%)' }} />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <p className="text-rose-200 text-sm font-medium mb-1">Good morning 👩‍⚕️</p>
-            <h1 className="text-2xl md:text-3xl font-black mb-2">{user?.user_metadata?.full_name || 'Nurse'}</h1>
+            <p className="text-rose-200 text-sm font-medium mb-1">
+              <ShinyText text="Good morning 👩‍⚕️" speed={3.5} color="#fecdd3" shineColor="#ffffff" />
+            </p>
+            <BlurText
+              text={user?.user_metadata?.full_name || 'Nurse'}
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className="text-2xl md:text-3xl font-black mb-2 text-white"
+            />
             <p className="text-rose-100 text-sm max-w-md">Wing B · <span className="font-bold text-white">{tasks.length} tasks</span> pending · <span className="font-bold text-white">{requests.filter(r => r.status === 'pending').length} bookings</span> to review.</p>
           </div>
           <div className="flex items-center gap-2 bg-white/15 border border-white/20 backdrop-blur-sm px-4 py-2.5 rounded-xl">
@@ -94,14 +104,18 @@ const NurseDashboard = () => {
         const Icon = s.icon;
         return (
           <motion.div key={s.label} variants={it}>
-            <div className="stat-card">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gradient-to-br ${s.grad}`}>
-                <Icon size={18} className="text-white" />
+            <ThemedSpotlightCard spotlightColor="rgba(244, 63, 94, 0.16)" className="rounded-2xl">
+              <div className="stat-card !border-0 !shadow-none !bg-transparent">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gradient-to-br ${s.grad}`}>
+                  <Icon size={18} className="text-white" />
+                </div>
+                <p className="text-2xl font-black text-slate-900 dark:text-white mb-0.5">
+                  {typeof s.value === 'number' ? <StatCountUp value={s.value} /> : s.value}
+                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">{s.label}</p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">{s.trend}</p>
               </div>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mb-0.5">{s.value}</p>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">{s.label}</p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">{s.trend}</p>
-            </div>
+            </ThemedSpotlightCard>
           </motion.div>
         );
       })}

@@ -8,6 +8,7 @@ import {
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { ModuleHeader, StatCountUp, ThemedSpotlightCard, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const MyPatients = () => {
   const navigate = useNavigate();
@@ -76,20 +77,22 @@ const MyPatients = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-            <Users className="text-blue-500" size={32} /> Linked Patients
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage and view details of your linked family members.</p>
-        </div>
-        <button 
-          onClick={() => setShowAddModal(true)}
-          className="btn-primary flex items-center justify-center gap-2 px-6 py-3 shadow-lg shadow-blue-500/20"
-        >
-          <UserPlus size={18} /> Link New Patient
-        </button>
-      </div>
+      <ModuleHeader
+        badge="Family Directory"
+        title="Linked Patients"
+        subtitle="Manage and view details of your linked family members."
+        titleClassName="text-3xl font-black text-slate-900 dark:text-white"
+        rightContent={
+          <Magnet padding={30} magnetStrength={2.5}>
+            <button 
+              onClick={() => setShowAddModal(true)}
+              className="btn-primary flex items-center justify-center gap-2 px-6 py-3 shadow-lg shadow-blue-500/20"
+            >
+              <UserPlus size={18} /> Link New Patient
+            </button>
+          </Magnet>
+        }
+      />
 
       {/* Search & Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -103,15 +106,15 @@ const MyPatients = () => {
             className="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-blue-500 outline-none transition-all"
           />
         </div>
-        <div className="glass-card rounded-2xl px-4 py-3 flex items-center gap-3">
+        <ThemedSpotlightCard spotlightColor="rgba(59, 130, 246, 0.16)" className="rounded-2xl px-4 py-3 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600">
             <Users size={20} />
           </div>
           <div>
             <p className="text-[10px] font-bold text-slate-400 uppercase">Total Linked</p>
-            <p className="text-lg font-black text-slate-900 dark:text-white">{members.length}</p>
+            <p className="text-lg font-black text-slate-900 dark:text-white"><StatCountUp value={members.length} /></p>
           </div>
-        </div>
+        </ThemedSpotlightCard>
       </div>
 
       {/* Patient Grid */}

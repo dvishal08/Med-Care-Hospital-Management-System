@@ -4,6 +4,7 @@ import api from '../lib/axios';
 import { useAuthStore } from '../store/authStore';
 import { User, Mail, Phone, Calendar, MapPin, Droplet, Edit2, Save, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader, ThemedSpotlightCard, ModuleReveal, Magnet } from '../components/reactbits/MedcareModulePrimitives';
 
 const Profile = () => {
   const { user, updateProfile } = useAuthStore();
@@ -55,12 +56,14 @@ const Profile = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">My Profile</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">View and update your personal details.</p>
-      </div>
+      <ModuleHeader
+        badge="Personal Account"
+        title="My Profile"
+        subtitle="View and update your personal details."
+      />
 
-      <div className="glass-card rounded-3xl p-6 sm:p-8">
+      <ModuleReveal delay={0.05}>
+      <ThemedSpotlightCard spotlightColor="rgba(124, 58, 237, 0.14)" className="rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row items-center gap-6 mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
           <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-3xl font-black shadow-lg">
             {profile.full_name?.charAt(0).toUpperCase() || 'U'}
@@ -209,7 +212,8 @@ const Profile = () => {
             )}
           </div>
         </div>
-      </div>
+      </ThemedSpotlightCard>
+      </ModuleReveal>
     </div>
   );
 };

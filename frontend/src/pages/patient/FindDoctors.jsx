@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import SlotPicker from '../../components/SlotPicker';
+import { ModuleHeader, ThemedSpotlightCard, ModuleReveal, Magnet, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const SYMPTOM_MAP = [
   { keywords: ['chest', 'heart', 'cardiac', 'palpitation'], spec: 'Cardiologist', color: '#dc2626', icon: '❤️' },
@@ -28,8 +29,8 @@ const DoctorCard = ({ doc, delay, onBook }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.35 }}
-      className="glass-card rounded-2xl overflow-hidden card-lift"
     >
+      <ThemedSpotlightCard spotlightColor="rgba(14, 165, 233, 0.16)" className="rounded-2xl overflow-hidden card-lift">
       <div className="p-5">
         <div className="flex gap-4">
           {/* Avatar */}
@@ -107,6 +108,7 @@ const DoctorCard = ({ doc, delay, onBook }) => {
           </button>
         </div>
       </div>
+      </ThemedSpotlightCard>
     </motion.div>
   );
 };
@@ -180,13 +182,15 @@ const FindDoctors = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Find a Doctor</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Search specialists or use AI to analyze your symptoms.</p>
-      </div>
+      <ModuleHeader
+        badge="Specialist Directory"
+        title="Find a Doctor"
+        subtitle="Search specialists or use AI to analyze your symptoms."
+      />
 
       {/* AI Symptom Checker */}
-      <div className="glass-card rounded-2xl overflow-hidden">
+      <ModuleReveal delay={0.05}>
+      <ThemedSpotlightCard spotlightColor="rgba(99, 102, 241, 0.15)" className="rounded-2xl overflow-hidden">
         <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-blue-500 flex items-center justify-center text-white shadow">
@@ -258,7 +262,8 @@ const FindDoctors = () => {
             ))}
           </div>
         </div>
-      </div>
+      </ThemedSpotlightCard>
+      </ModuleReveal>
 
       {/* Search & Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">

@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Bot, User, Zap, AlertTriangle } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, User, Sparkles, AlertTriangle } from 'lucide-react';
+import api from '../lib/axios';
+import { Magnet, ShinyText } from './reactbits/MedcareModulePrimitives';
 
 const QUICK_REPLIES = ['Chest pain', 'High fever', 'Injury care', 'Breathing trouble', 'Seizure'];
 
@@ -53,24 +55,49 @@ const ChatWidget = () => {
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [aiSource, setAiSource] = useState('assistant');
   const bottomRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  const sendMessage = (text = input) => {
-    if (!text.trim()) return;
-    const userMsg = { id: Date.now(), sender: 'user', text };
-    setMessages(prev => [...prev, userMsg]);
+  const sendMessage = async (text = input) => {
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
+    const userMsg = { id: Date.now(), sender: 'user', text: cleanText };
+    const nextHistory = [...messages, userMsg].slice(-8);
+    setMessages(nextHistory);
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const resp = findResponse(text);
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'bot', ...resp }]);
+    try {
+      const res = await api.post('/ai/chat', {
+        mode: 'first_aid',
+        message: cleanText,
+        history: nextHistory.map((m) => ({ sender: m.sender, text: m.text })),
+      });
+      if (res.data?.response) {
+        setAiSource(res.data.source || 'fallback');
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            sender: 'bot',
+            text: res.data.response,
+            urgent: Boolean(res.data.urgent),
+          },
+        ]);
+        return;
+      }
+      throw new Error('Empty response');
+    } catch {
+      const resp = findResponse(cleanText);
+      setAiSource('fallback');
+      setMessages((prev) => [...prev, { id: Date.now() + 1, sender: 'bot', ...resp }]);
+    } finally {
       setIsTyping(false);
-    }, 1000 + Math.random() * 600);
+    }
   };
 
   return (
@@ -100,10 +127,19 @@ const ChatWidget = () => {
                 <Bot size={20} />
               </div>
               <div className="flex-1">
-                <p className="font-bold text-white text-sm leading-none">First Aid AI</p>
+                <p className="font-bold text-white text-sm leading-none flex items-center gap-1.5">
+                  First Aid AI
+                  {aiSource === 'gemini' && (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-cyan-100 font-semibold">
+                      <Sparkles size={10} /> Gemini
+                    </span>
+                  )}
+                </p>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
-                  <span className="text-blue-200 text-[11px] font-medium">Always available</span>
+                  <span className="text-blue-200 text-[11px] font-medium">
+                    {aiSource === 'gemini' ? 'Gemini AI connected' : 'Always available'}
+                  </span>
                 </div>
               </div>
               <button onClick={() => setIsOpen(false)} className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors">
@@ -202,28 +238,31 @@ const ChatWidget = () => {
       </AnimatePresence>
 
       {/* FAB Button */}
-      <motion.button
-        onClick={() => setIsOpen(v => !v)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-xl transition-all"
-        style={{
-          background: isOpen ? 'linear-gradient(135deg, #64748b, #475569)' : 'linear-gradient(135deg, #1d4ed8, #0891b2)',
-          boxShadow: isOpen ? '0 8px 24px rgba(0,0,0,0.2)' : '0 8px 24px rgba(29,78,216,0.45)',
-        }}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={isOpen ? 'close' : 'open'}
-            initial={{ rotate: -90, opacity: 0 }}
-            animate={{ rotate: 0, opacity: 1 }}
-            exit={{ rotate: 90, opacity: 0 }}
-            transition={{ duration: 0.18 }}
-          >
-            {isOpen ? <X size={22} /> : <MessageCircle size={24} />}
-          </motion.div>
-        </AnimatePresence>
-      </motion.button>
+      <Magnet padding={44} magnetStrength={3}>
+        <motion.button
+          onClick={() => setIsOpen(v => !v)}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.95 }}
+          aria-label="Toggle First Aid AI"
+          className="w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-xl transition-all"
+          style={{
+            background: isOpen ? 'linear-gradient(135deg, #64748b, #475569)' : 'linear-gradient(135deg, #1d4ed8, #0891b2)',
+            boxShadow: isOpen ? '0 8px 24px rgba(0,0,0,0.2)' : '0 8px 24px rgba(29,78,216,0.45)',
+          }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={isOpen ? 'close' : 'open'}
+              initial={{ rotate: -90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: 90, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {isOpen ? <X size={22} /> : <MessageCircle size={24} />}
+            </motion.div>
+          </AnimatePresence>
+        </motion.button>
+      </Magnet>
 
       {/* Tooltip */}
       {!isOpen && (
@@ -232,7 +271,7 @@ const ChatWidget = () => {
           animate={{ opacity: 1, x: 0 }}
           className="absolute right-16 bottom-3 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap pointer-events-none shadow-lg"
         >
-          First Aid AI
+          <ShinyText text="First Aid AI" speed={2.5} color="#cbd5e1" shineColor="#ffffff" />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full border-4 border-transparent border-l-slate-900"></div>
         </motion.div>
       )}

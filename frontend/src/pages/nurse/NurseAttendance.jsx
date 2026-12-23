@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import api from '../../lib/axios';
 import { Clock, Calendar as CalendarIcon, CheckCircle2, TrendingUp, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BlurText, ShinyText, ThemedSpotlightCard } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const it = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
@@ -59,8 +60,17 @@ const NurseAttendance = () => {
       {/* Header */}
       <motion.div variants={it} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Time & Schedule</p>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Attendance</h1>
+          <p className="text-sm font-semibold mb-1 uppercase tracking-wider">
+            <ShinyText text="Time & Schedule" speed={3.5} color="#94a3b8" shineColor="#10b981" />
+          </p>
+          <BlurText
+            text="Attendance"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-2xl font-black text-slate-900 dark:text-white"
+          />
         </div>
         {error && (
           <div className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-semibold flex items-center gap-1.5">

@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/authStore';
 import { supabase } from '../../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { BlurText, ShinyText, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 // ── Pregnancy Care Summary Card (used inside FamilyDashboard) ──────────────
 const RISK_STYLES = {
@@ -260,17 +261,30 @@ const FamilyDashboard = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-            <Users className="text-blue-500" size={32} /> Family Care Dashboard
-          </h1>
+          <p className="text-xs font-bold uppercase tracking-widest mb-1">
+            <ShinyText text="Connected Care Monitoring" speed={3.5} color="#94a3b8" shineColor="#3b82f6" />
+          </p>
+          <div className="flex items-center gap-3">
+            <Users className="text-blue-500 shrink-0" size={30} />
+            <BlurText
+              text="Family Care Dashboard"
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className="text-3xl font-black text-slate-900 dark:text-white"
+            />
+          </div>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Monitor and manage the health of your loved ones in one place.</p>
         </div>
-        <button 
-          onClick={() => setShowAddModal(true)}
-          className="btn-primary flex items-center justify-center gap-2 px-6 py-3 shadow-lg shadow-blue-500/20"
-        >
-          <UserPlus size={18} /> Link Family Member
-        </button>
+        <Magnet padding={30} magnetStrength={2.5}>
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="btn-primary flex items-center justify-center gap-2 px-6 py-3 shadow-lg shadow-blue-500/20"
+          >
+            <UserPlus size={18} /> Link Family Member
+          </button>
+        </Magnet>
       </div>
 
       {/* Emergency Banner */}

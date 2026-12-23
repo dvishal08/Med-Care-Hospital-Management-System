@@ -10,6 +10,7 @@ import {
 import api from '../utils/api';
 import MedicineCatalog from '../components/MedicineCatalog';
 import MedicineTablet3D from '../components/MedicineTablet3D';
+import { BlurText, ShinyText, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 // Category definitions with icons and colors
 const CATEGORIES = [
@@ -142,29 +143,27 @@ export default function Home({ setActivePage }) {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-medical-500/20 bg-medical-500/5 text-medical-600 dark:text-medical-400 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-inner"
                 >
                   <BrainCircuit className="h-4.5 w-4.5 text-medical-500 animate-pulse" />
-                  <span>{isTamil ? 'AI-உடன் இயங்கும் அடுத்த தலைமுறை தளம்' : 'Next-Generation AI Health Platform'}</span>
+                  <ShinyText
+                    text={isTamil ? 'AI-உடன் இயங்கும் அடுத்த தலைமுறை தளம்' : 'Next-Generation AI Health Platform'}
+                    speed={3}
+                    color="#0284c7"
+                    shineColor="#ffffff"
+                  />
                 </motion.div>
 
                 {/* Main Heading with dynamic gradient */}
-                <motion.h1 
-                  variants={fadeUp} 
-                  className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white"
-                >
-                  {isTamil ? (
-                    <>
-                      மருந்துகளைத் துல்லியமாய் <br />
-                      <span className="bg-gradient-to-r from-medical-500 via-teal-400 to-indigo-500 bg-clip-text text-transparent animate-shimmer bg-[size:200%_auto]">
-                        அறிந்திடும் AI உதவியாளர்
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="bg-gradient-to-r from-medical-500 via-teal-400 to-indigo-500 bg-clip-text text-transparent animate-shimmer bg-[size:200%_auto]">
-                        MediVerse
-                      </span>
-                    </>
-                  )}
-                </motion.h1>
+                <motion.div variants={fadeUp}>
+                  <BlurText
+                    text={isTamil ? 'மருந்துகளைத் துல்லியமாய் அறிந்திடும் AI உதவியாளர்' : 'MediVerse Clinical Intelligence'}
+                    trigger="load"
+                    animateBy="words"
+                    delay={55}
+                    stepDuration={0.22}
+                    distance={18}
+                    blur={8}
+                    className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white"
+                  />
+                </motion.div>
 
                 {/* Subtitle */}
                 <motion.p 

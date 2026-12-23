@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { Calendar as CalendarIcon, Clock, CheckCircle2, XCircle, Search, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BlurText, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const it = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } };
@@ -77,8 +78,17 @@ const DoctorSchedule = () => {
       {/* Header */}
       <motion.div variants={it} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Time Management</p>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">My Schedule</h1>
+          <p className="text-sm font-semibold mb-1 uppercase tracking-wider">
+            <ShinyText text="Time Management" speed={3.5} color="#94a3b8" shineColor="#0ea5e9" />
+          </p>
+          <BlurText
+            text="My Schedule"
+            trigger="load"
+            animateBy="words"
+            delay={45}
+            stepDuration={0.22}
+            className="text-2xl font-black text-slate-900 dark:text-white"
+          />
         </div>
         
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">

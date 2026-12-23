@@ -10,6 +10,7 @@ import {
   Wrench, BatteryCharging, AlertCircle, Thermometer, Droplets
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AmbulanceBookings = () => {
   const { user } = useAuthStore();
@@ -222,26 +223,24 @@ const AmbulanceBookings = () => {
     <div className="max-w-6xl mx-auto space-y-8 p-4 sm:p-6">
       
       {/* Upper header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Ambulance Bookings</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Monitor, claim, and fulfill clinical transport requests across hospital and residential coordinates.
-          </p>
-        </div>
-
-        {/* Global Search Bar */}
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-3 size-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by patient, point..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
-          />
-        </div>
-      </div>
+      <ModuleHeader
+        badge="Fleet Dispatch & Telemetry"
+        title="Ambulance Bookings"
+        subtitle="Monitor, claim, and fulfill clinical transport requests across hospital and residential coordinates."
+        titleClassName="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+        rightContent={
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-3 size-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by patient, point..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+          </div>
+        }
+      />
 
       {/* Tabs */}
       <div className="flex border-b border-slate-200 dark:border-slate-800 gap-6 overflow-x-auto pb-1 shrink-0 scrollbar-none">

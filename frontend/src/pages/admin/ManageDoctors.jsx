@@ -9,6 +9,7 @@ import {
   MapPin, Shield, RefreshCw, ArrowUpRight, GraduationCap
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const it = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.28 } } };
@@ -102,15 +103,16 @@ const ManageDoctors = () => {
     <div className="space-y-6 relative min-h-[calc(100vh-140px)]">
       {/* Top Header */}
       <motion.div variants={it} initial="hidden" animate="show">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Hospital Administration</p>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">Manage Doctors</h1>
-          </div>
-          <button onClick={fetchDoctors} className="btn-secondary py-2 text-sm flex items-center gap-2">
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh Directory
-          </button>
-        </div>
+        <ModuleHeader
+          badge="Hospital Administration"
+          title="Manage Doctors"
+          subtitle="Manage physician directories, specialties, and clinical status."
+          rightContent={
+            <button onClick={fetchDoctors} className="btn-secondary py-2 text-sm flex items-center gap-2">
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh Directory
+            </button>
+          }
+        />
       </motion.div>
 
       {/* Main Directory Area */}

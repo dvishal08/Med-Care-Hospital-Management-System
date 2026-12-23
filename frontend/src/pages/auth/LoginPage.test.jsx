@@ -54,7 +54,7 @@ describe('LoginPage authentication and role navigation', () => {
     window.localStorage.clear();
   });
 
-  it('renders entry portals and never shows hardcoded demo credentials', () => {
+  it('renders entry portals and quick-fill mock credentials for demo roles', () => {
     renderLogin();
     expect(screen.getByText('MedCare Portal')).toBeInTheDocument();
     expect(screen.getByText('Patient & Family')).toBeInTheDocument();
@@ -62,7 +62,10 @@ describe('LoginPage authentication and role navigation', () => {
     expect(screen.getByText('System Admin')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('System Admin'));
-    expect(screen.queryByText(/Demo Credentials/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Mock Credentials/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Fill Demo/i }));
+    expect(screen.getByPlaceholderText('you@medcare.com')).toHaveValue('admin@medcare.com');
+    expect(screen.getByPlaceholderText('••••••••')).toHaveValue('Admin@123');
   });
 
   it('validates empty fields before calling login API', async () => {

@@ -6,6 +6,7 @@ import {
   AlertTriangle, Phone, Star, Shield, ArrowRight, ClipboardList, Loader2, X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader, ThemedSpotlightCard, ModuleReveal } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AMBULANCE_TYPES = [
   {
@@ -120,18 +121,19 @@ const BookAmbulance = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Book Ambulance</h1>
-        <p className="text-slate-500 dark:text-slate-400">
-          Book immediate emergency response or schedule non-emergency clinical transport with specialized care units.
-        </p>
-      </div>
+      <ModuleHeader
+        badge="Emergency & Clinical Transport"
+        title="Book Ambulance"
+        subtitle="Book immediate emergency response or schedule non-emergency clinical transport with specialized care units."
+        titleClassName="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight"
+      />
 
+      <ModuleReveal delay={0.05}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Booking Form Side */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="glass-card p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-xl">
+          <ThemedSpotlightCard spotlightColor="rgba(59, 130, 246, 0.14)" className="p-6 rounded-3xl shadow-xl">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
               <Car className="text-violet-500" /> New Ambulance Request
             </h2>
@@ -358,12 +360,12 @@ const BookAmbulance = () => {
               </button>
 
             </form>
-          </div>
+          </ThemedSpotlightCard>
         </div>
 
         {/* History / Status Track Side */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="glass-card p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-xl flex flex-col h-full min-h-[500px]">
+          <ThemedSpotlightCard spotlightColor="rgba(16, 185, 129, 0.14)" className="p-6 rounded-3xl shadow-xl flex flex-col h-full min-h-[500px]">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
               <ClipboardList className="text-violet-500" /> Active & Past Bookings
             </h2>
@@ -492,10 +494,11 @@ const BookAmbulance = () => {
                 })}
               </div>
             )}
-          </div>
+          </ThemedSpotlightCard>
         </div>
 
       </div>
+      </ModuleReveal>
     </div>
   );
 };

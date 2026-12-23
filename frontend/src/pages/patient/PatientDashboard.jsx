@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
+import { BlurText, StatCountUp, ThemedSpotlightCard, ModuleReveal, Magnet, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const STATS_CONFIG = [
   { key: 'upcoming_apt', label: 'Upcoming Appointments', icon: Calendar, grad: 'from-violet-500 to-purple-600', bg: 'bg-violet-50 dark:bg-violet-900/20', tc: 'text-violet-600 dark:text-violet-400' },
@@ -337,17 +338,32 @@ const PatientDashboard = () => {
           <div className="hero-violet rounded-3xl p-6 md:p-8 text-white">
             <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div>
-                <p className="text-violet-200 text-sm font-medium mb-1">{greeting} 👋</p>
-                <h1 className="text-2xl md:text-3xl font-black mb-2">{user?.user_metadata?.full_name || 'Welcome back!'}</h1>
+                <p className="text-violet-200 text-sm font-medium mb-1">
+                  <ShinyText text={`${greeting} 👋`} speed={3.5} color="#ddd6fe" shineColor="#ffffff" />
+                </p>
+                <BlurText
+                  text={user?.user_metadata?.full_name || 'Welcome back!'}
+                  trigger="load"
+                  animateBy="words"
+                  delay={55}
+                  stepDuration={0.22}
+                  distance={14}
+                  blur={6}
+                  className="text-2xl md:text-3xl font-black mb-2 text-white"
+                />
                 <p className="text-violet-100 text-sm max-w-lg">You have <span className="font-bold text-white">{appointments.length} upcoming appointments</span> and <span className="font-bold text-white">{prescriptions.length} active prescriptions</span> to review.</p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
-                <button onClick={() => { setBookData({ ...bookData, doctor_id: '' }); setShowBookModal(true); }} className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
-                  <Calendar size={15} /> Book Appointment
-                </button>
-                <button onClick={handleSOS} className="flex items-center gap-2 bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/30 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
-                  <ShieldAlert size={15} /> Emergency SOS
-                </button>
+                <Magnet padding={36} magnetStrength={3}>
+                  <button onClick={() => { setBookData({ ...bookData, doctor_id: '' }); setShowBookModal(true); }} className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
+                    <Calendar size={15} /> Book Appointment
+                  </button>
+                </Magnet>
+                <Magnet padding={36} magnetStrength={3}>
+                  <button onClick={handleSOS} className="flex items-center gap-2 bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/30 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
+                    <ShieldAlert size={15} /> Emergency SOS
+                  </button>
+                </Magnet>
               </div>
             </div>
             {/* Decorative */}
@@ -364,23 +380,28 @@ const PatientDashboard = () => {
             const Icon = s.icon;
             return (
               <motion.div key={s.label} variants={i}>
-                <div
-                  className={`stat-card ${s.path ? 'cursor-pointer hover:scale-[1.02] transition-transform duration-200' : ''}`}
+                <ThemedSpotlightCard
+                  spotlightColor="rgba(37, 99, 235, 0.16)"
+                  className={`rounded-2xl ${s.path ? 'cursor-pointer hover:scale-[1.02] transition-transform duration-200' : ''}`}
                   onClick={s.path ? () => navigate(s.path) : undefined}
                 >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-br ${s.grad}`}>
-                    <Icon size={19} className="text-white" />
+                  <div className="stat-card !border-0 !shadow-none !bg-transparent">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-br ${s.grad}`}>
+                      <Icon size={19} className="text-white" />
+                    </div>
+                    <p className="text-3xl font-black text-slate-900 dark:text-white mb-1">
+                      <StatCountUp value={s.value} />
+                    </p>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">{s.label}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-slate-400">{s.sub}</span>
+                      <span className="text-[11px] font-bold flex items-center gap-0.5 text-blue-500">
+                        {s.trend && <TrendingUp size={10} />}
+                        {s.trend}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-3xl font-black text-slate-900 dark:text-white mb-1">{s.value}</p>
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">{s.label}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400">{s.sub}</span>
-                    <span className="text-[11px] font-bold flex items-center gap-0.5 text-blue-500">
-                      {s.trend && <TrendingUp size={10} />}
-                      {s.trend}
-                    </span>
-                  </div>
-                </div>
+                </ThemedSpotlightCard>
               </motion.div>
 
             );
@@ -388,8 +409,8 @@ const PatientDashboard = () => {
         </div>
 
         {/* ── Quick Access Grid ── */}
-        <motion.div variants={i}>
-          <div className="glass-card rounded-2xl p-5">
+        <ModuleReveal delay={0.08}>
+          <ThemedSpotlightCard className="rounded-2xl p-5" spotlightColor="rgba(14, 165, 233, 0.14)">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-slate-900 dark:text-white">Quick Access</h3>
               <span className="text-[11px] text-slate-400 font-medium">All modules</span>
@@ -420,8 +441,8 @@ const PatientDashboard = () => {
                 );
               })}
             </div>
-          </div>
-        </motion.div>
+          </ThemedSpotlightCard>
+        </ModuleReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* ── Appointments ── */}

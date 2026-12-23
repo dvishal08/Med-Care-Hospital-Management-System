@@ -8,10 +8,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   HeartPulse, Stethoscope, Activity, Ambulance, Shield, Mail, 
   Lock, ArrowRight, ArrowLeft, Eye, EyeOff, Loader2, AlertCircle, 
-  Phone, Building2, Users, Search, Building, Check, Scan
+  Phone, Building2, Users, Search, Building, Check, Scan, KeyRound, Sparkles
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ElectricBorder from '../../components/ui/ElectricBorder';
+import { BlurText, ShinyText, ClickSpark, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
+import { MOCK_USERS, getDemoCredentialsForRole } from '../../lib/mockAuth';
 
 // Hospitals Directory
 const HOSPITALS_LIST = [
@@ -58,6 +60,7 @@ const LoginPage = ({ initialRegister = false }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(initialRegister);
   const [authError, setAuthError] = useState('');
+  const [showDemoList, setShowDemoList] = useState(false);
 
   const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm();
   const navigate = useNavigate();
@@ -254,8 +257,28 @@ const LoginPage = ({ initialRegister = false }) => {
   );
 
   const roleObj = selectedRole ? ROLES_META[selectedRole] : null;
+  const activeMockAccount = selectedRole ? getDemoCredentialsForRole(selectedRole) : null;
+
+  const handleQuickDemoFill = (mockEntry, autoLogin = false) => {
+    if (!mockEntry) return;
+    setAuthError('');
+    setIsRegister(false);
+    setSelectedRole(mockEntry.role);
+    if (mockEntry.role === 'Admin') setSelectedPillar('ADMIN');
+    else if (mockEntry.role === 'Patient' || mockEntry.role === 'Family') setSelectedPillar('PATIENT');
+    else setSelectedPillar('HOSPITAL');
+    setCurrentStep('LOGIN_FORM');
+    setValue('email', mockEntry.email);
+    setValue('password', mockEntry.password);
+    if (autoLogin) {
+      onSubmit({ email: mockEntry.email, password: mockEntry.password });
+    } else {
+      toast.success(`Filled ${mockEntry.role} demo credentials`);
+    }
+  };
 
   return (
+    <ClickSpark sparkColor="#38bdf8" sparkSize={11} sparkRadius={24} sparkCount={7} duration={440} className="w-full">
     <div className="w-full text-slate-100">
       <AnimatePresence mode="wait">
 
@@ -265,8 +288,19 @@ const LoginPage = ({ initialRegister = false }) => {
         {currentStep === 'PILLARS' && (
           <motion.div key="step-pillars" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
             <div className="mb-7">
-              <h2 className="text-2xl sm:text-3xl font-black text-white mb-1.5 tracking-tight">MedCare Portal</h2>
-              <p className="text-slate-300 text-sm font-medium">Select your entry portal to access the healthcare system</p>
+              <BlurText
+                text="MedCare Portal"
+                trigger="load"
+                animateBy="words"
+                delay={60}
+                stepDuration={0.25}
+                distance={18}
+                blur={8}
+                className="text-2xl sm:text-3xl font-black text-white mb-1.5 tracking-tight"
+              />
+              <p className="text-slate-300 text-sm font-medium">
+                <ShinyText text="Select your entry portal to access the healthcare system" speed={3.5} color="#cbd5e1" shineColor="#38bdf8" />
+              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -331,6 +365,42 @@ const LoginPage = ({ initialRegister = false }) => {
                   <h3 className="font-extrabold text-xs sm:text-sm text-white group-hover:text-emerald-300 transition-colors leading-snug">Scan for Med</h3>
                 </button>
               </ElectricBorder>
+            </div>
+
+            {/* Compact Demo Accounts Drawer */}
+            <div className="mt-5 pt-4 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setShowDemoList((v) => !v)}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-cyan-500/25 text-xs font-bold text-cyan-300 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <KeyRound size={14} className="text-cyan-400" />
+                  Demo Credentials (All 6 Roles)
+                </span>
+                <span className="text-[11px] text-slate-400">{showDemoList ? 'Hide' : 'Quick Access'}</span>
+              </button>
+
+              {showDemoList && (
+                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {MOCK_USERS.map((mu) => (
+                    <button
+                      key={mu.role}
+                      type="button"
+                      onClick={() => handleQuickDemoFill(mu, false)}
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/50 text-left transition-all cursor-pointer"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="text-xs font-extrabold text-white truncate">{mu.role}</p>
+                        <p className="text-[11px] text-slate-400 truncate">{mu.email}</p>
+                      </div>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 shrink-0">
+                        {mu.password}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -543,7 +613,16 @@ const LoginPage = ({ initialRegister = false }) => {
                 <ArrowLeft size={16} />
               </button>
               <div className="flex-1">
-                <h2 className="text-2xl font-black text-white leading-none tracking-tight">{roleObj?.label} {isRegister ? 'Sign Up' : 'Sign In'}</h2>
+                <BlurText
+                  text={`${roleObj?.label || ''} ${isRegister ? 'Sign Up' : 'Sign In'}`.trim()}
+                  trigger="load"
+                  animateBy="words"
+                  delay={45}
+                  stepDuration={0.22}
+                  distance={14}
+                  blur={6}
+                  className="text-2xl font-black text-white leading-none tracking-tight"
+                />
                 {selectedHospital && selectedPillar === 'HOSPITAL' ? (
                   <p className="text-xs text-cyan-300 font-bold mt-1 flex items-center gap-1">
                     <Building size={12} /> {selectedHospital.name}
@@ -556,6 +635,26 @@ const LoginPage = ({ initialRegister = false }) => {
                 {roleObj && <roleObj.icon size={22} strokeWidth={2} />}
               </div>
             </div>
+
+            {!isRegister && activeMockAccount && (
+              <div className="mb-4 p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <Sparkles size={12} /> Mock Credentials ({activeMockAccount.role})
+                  </p>
+                  <p className="text-xs text-slate-300 font-mono truncate mt-0.5">
+                    {activeMockAccount.email} · {activeMockAccount.password}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemoFill(activeMockAccount, false)}
+                  className="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                >
+                  Fill Demo
+                </button>
+              </div>
+            )}
 
             {authError && (
               <div role="alert" className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium flex items-start gap-2.5">
@@ -660,18 +759,20 @@ const LoginPage = ({ initialRegister = false }) => {
                 {errors.password && <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.password.message}</p>}
               </div>
 
-              <button type="submit" disabled={isLoading} 
-                className="w-full mt-3 py-3.5 px-5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.01] active:scale-100 disabled:opacity-70 cursor-pointer"
-                style={{ background: 'linear-gradient(135deg, #06b6d4 0%, #6366f1 100%)' }}
-              >
-                {isLoading ? (
-                  <><Loader2 size={18} className="animate-spin" /> Please wait…</>
-                ) : (
-                  <>
-                    {isRegister ? 'Create Account' : 'Sign In'} <ArrowRight size={16} />
-                  </>
-                )}
-              </button>
+              <Magnet padding={40} magnetStrength={3} wrapperClassName="w-full" innerClassName="w-full">
+                <button type="submit" disabled={isLoading} 
+                  className="w-full mt-3 py-3.5 px-5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.01] active:scale-100 disabled:opacity-70 cursor-pointer"
+                  style={{ background: 'linear-gradient(135deg, #06b6d4 0%, #6366f1 100%)' }}
+                >
+                  {isLoading ? (
+                    <><Loader2 size={18} className="animate-spin" /> Please wait…</>
+                  ) : (
+                    <>
+                      {isRegister ? 'Create Account' : 'Sign In'} <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+              </Magnet>
 
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
@@ -720,6 +821,7 @@ const LoginPage = ({ initialRegister = false }) => {
 
       </AnimatePresence>
     </div>
+    </ClickSpark>
   );
 };
 

@@ -4,6 +4,7 @@ import api from '../../lib/axios';
 import { supabase } from '../../lib/supabase';
 import { Users, Stethoscope, Activity, Car, ShieldAlert, Calendar, ArrowUpRight, CheckCircle2, UserCheck, BarChart3, Trash2, Search, Filter, Building, BedDouble, DollarSign, TrendingUp } from 'lucide-react';
 import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { ModuleHeader, StatCountUp, ThemedSpotlightCard, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const AREA = [
   { month:'Jan', patients:3200, emergencies:180 }, { month:'Feb', patients:4100, emergencies:240 },
@@ -117,16 +118,19 @@ const AdminDashboard = () => {
   <motion.div variants={c} initial="hidden" animate="show" className="space-y-6">
     {/* Header */}
     <motion.div variants={it}>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">Administration</p>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Admin Dashboard</h1>
-        </div>
-        <div className="flex gap-2">
-          <button className="btn-secondary py-2 text-sm"><BarChart3 size={14} /> Export Report</button>
-          <button className="btn-primary py-2 text-sm"><UserCheck size={14} /> Approve Doctors</button>
-        </div>
-      </div>
+      <ModuleHeader
+        badge="Hospital Command Telemetry"
+        title="Admin Dashboard"
+        subtitle="Real-time clinical operations, staff roster, and emergency dispatch analytics."
+        rightContent={
+          <div className="flex gap-2">
+            <button className="btn-secondary py-2 text-sm"><BarChart3 size={14} /> Export Report</button>
+            <Magnet padding={28} magnetStrength={2.5}>
+              <button className="btn-primary py-2 text-sm"><UserCheck size={14} /> Approve Doctors</button>
+            </Magnet>
+          </div>
+        }
+      />
     </motion.div>
 
     {/* Stats */}
@@ -142,13 +146,15 @@ const AdminDashboard = () => {
         const Icon = s.icon;
         return (
           <motion.div key={s.label} variants={it}>
-            <div className="stat-card text-center">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 mx-auto bg-gradient-to-br ${s.grad}`}>
-                <Icon size={18} className="text-white" />
+            <ThemedSpotlightCard spotlightColor="rgba(59, 130, 246, 0.16)" className="rounded-2xl">
+              <div className="stat-card text-center !border-0 !shadow-none !bg-transparent">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 mx-auto bg-gradient-to-br ${s.grad}`}>
+                  <Icon size={18} className="text-white" />
+                </div>
+                <p className="text-xl font-black text-slate-900 dark:text-white"><StatCountUp value={Number.isFinite(s.value) ? s.value : 0} /></p>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{s.label}</p>
               </div>
-              <p className="text-xl font-black text-slate-900 dark:text-white">{s.value}</p>
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{s.label}</p>
-            </div>
+            </ThemedSpotlightCard>
           </motion.div>
         );
       })}

@@ -7,6 +7,7 @@ import { FileText, Download, Eye, Pill, Search, Calendar, CheckCircle2, Plus, X,
 import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { ModuleHeader, StatCountUp, ThemedSpotlightCard, ModuleReveal, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -217,41 +218,46 @@ const Prescriptions = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Prescriptions</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Your complete medication history and active prescriptions.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <input type="text" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-9 pr-8 py-2 w-48 text-sm" />
-            {search && (
-              <button 
-                onClick={() => setSearch('')} 
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={14} />
-              </button>
-            )}
+      <ModuleHeader
+        badge="Pharmacy & Rx"
+        title="Prescriptions"
+        subtitle="Your complete medication history and active prescriptions."
+        rightContent={
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input type="text" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-9 pr-8 py-2 w-48 text-sm" />
+              {search && (
+                <button 
+                  onClick={() => setSearch('')} 
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <Magnet padding={30} magnetStrength={2.5}>
+              <button onClick={() => setShowRefillModal(true)} className="btn-secondary py-2 text-sm"><Plus size={14} /> Request Refill</button>
+            </Magnet>
           </div>
-          <button onClick={() => setShowRefillModal(true)} className="btn-secondary py-2 text-sm"><Plus size={14} /> Request Refill</button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Summary Stats */}
+      <ModuleReveal delay={0.05}>
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total Prescriptions', value: prescriptions.length, color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-900/20' },
           { label: 'Active Medicines', value: prescriptions.reduce((acc, r) => acc + (r.medicines?.length || 0), 0), color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
           { label: 'Refills Due', value: 0, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' },
         ].map(s => (
-          <div key={s.label} className={`glass-card rounded-2xl p-4 text-center ${s.bg}`}>
-            <p className={`text-3xl font-black ${s.color} mb-1`}>{s.value}</p>
+          <ThemedSpotlightCard key={s.label} spotlightColor="rgba(16, 185, 129, 0.14)" className={`rounded-2xl p-4 text-center ${s.bg}`}>
+            <p className={`text-3xl font-black ${s.color} mb-1`}><StatCountUp value={s.value} /></p>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{s.label}</p>
-          </div>
+          </ThemedSpotlightCard>
         ))}
       </div>
+      </ModuleReveal>
 
       {/* Prescription Accordion Cards */}
       <motion.div variants={container} initial="hidden" animate="show" className="space-y-4">

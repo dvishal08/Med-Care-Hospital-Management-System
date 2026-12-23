@@ -14,6 +14,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AnimatedBackground from '../components/ui/AnimatedBackground';
+import { ClickSpark, ShinyText } from '../components/reactbits/MedcareModulePrimitives';
 
 const MENUS = {
   Patient: [
@@ -226,7 +227,9 @@ const DashboardLayout = () => {
         {!isCollapsed && (
           <div className="flex-1 min-w-0">
             <p className="font-black text-slate-900 dark:text-white text-sm leading-none">Medcare<span className="text-blue-600 dark:text-blue-400">Hospital</span></p>
-            <p className="text-[10px] font-semibold text-slate-400 tracking-widest uppercase mt-0.5">Management</p>
+            <p className="text-[10px] font-semibold tracking-widest uppercase mt-0.5">
+              <ShinyText text="Management" speed={3} color="#94a3b8" shineColor="#38bdf8" />
+            </p>
           </div>
         )}
         {!isMobile && (
@@ -607,13 +610,15 @@ const DashboardLayout = () => {
 
         {/* Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 relative">
-          <div className="max-w-7xl mx-auto">
-            <AnimatePresence mode="wait">
-              <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <Outlet />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+          <ClickSpark sparkColor="#3b82f6" sparkSize={10} sparkRadius={22} sparkCount={6} duration={420}>
+            <div className="max-w-7xl mx-auto">
+              <AnimatePresence mode="wait">
+                <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                  <Outlet />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </ClickSpark>
         </main>
       </div>
       {/* Emergency Modal for Family */}

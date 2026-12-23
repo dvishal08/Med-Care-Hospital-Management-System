@@ -6,6 +6,7 @@ import {
   CheckCircle2, Navigation, AlertCircle 
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ModuleHeader } from '../../components/reactbits/MedcareModulePrimitives';
 
 const DriverRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -53,16 +54,19 @@ const DriverRequests = () => {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white">Emergency Requests</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">Real-time SOS alerts from patients</p>
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl font-bold text-sm animate-pulse">
-          <AlertCircle size={18} />
-          Live Monitoring Active
-        </div>
-      </div>
+      <ModuleHeader
+        badge="Emergency Dispatch Feed"
+        title="Emergency Requests"
+        subtitle="Real-time SOS alerts from patients"
+        titleClassName="text-3xl font-black text-slate-900 dark:text-white"
+        className="mb-8"
+        rightContent={
+          <div className="flex items-center gap-2 px-4 py-2 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl font-bold text-sm animate-pulse">
+            <AlertCircle size={18} />
+            Live Monitoring Active
+          </div>
+        }
+      />
 
       {loading ? (
         <div className="flex items-center justify-center h-64">

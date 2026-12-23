@@ -13,8 +13,8 @@
       "address": "42 Serenity Boulevard, Green Glen, Chennai, Tamil Nadu",
       "health_score": 92,
       "health_status": "Excellent",
-      "last_health_assessment": "2026-12-10T05:01:37.599Z",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "last_health_assessment": "2026-12-23T05:43:31.320Z",
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-patient-2",
@@ -29,8 +29,8 @@
       "address": "88 Lakeview Enclave, Adyar, Chennai",
       "health_score": 84,
       "health_status": "Good",
-      "last_health_assessment": "2026-12-09T05:01:37.599Z",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "last_health_assessment": "2026-12-22T05:43:31.320Z",
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-patient-3",
@@ -45,8 +45,8 @@
       "address": "15 Ocean Breeze Apts, Besant Nagar, Chennai",
       "health_score": 95,
       "health_status": "Excellent",
-      "last_health_assessment": "2026-12-09T05:01:37.599Z",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "last_health_assessment": "2026-12-22T05:43:31.320Z",
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-patient-4",
@@ -61,8 +61,8 @@
       "address": "214 Anna Nagar West, Chennai",
       "health_score": 76,
       "health_status": "Good",
-      "last_health_assessment": "2026-12-09T05:01:37.599Z",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "last_health_assessment": "2026-12-22T05:43:31.320Z",
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-patient-5",
@@ -77,8 +77,8 @@
       "address": "9 Lotus Court, Mylapore, Chennai",
       "health_score": 89,
       "health_status": "Good",
-      "last_health_assessment": "2026-12-10T05:01:37.599Z",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "last_health_assessment": "2026-12-23T05:43:31.320Z",
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-patient-6",
@@ -93,8 +93,8 @@
       "address": "54 Palm Residency, Velachery, Chennai",
       "health_score": 71,
       "health_status": "Recovering",
-      "last_health_assessment": "2026-12-09T05:01:37.599Z",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "last_health_assessment": "2026-12-22T05:43:31.320Z",
+      "created_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "mock-patient-7",
@@ -109,8 +109,8 @@
       "address": "301 Emerald Towers, T. Nagar, Chennai",
       "health_score": 91,
       "health_status": "Excellent",
-      "last_health_assessment": "2026-12-10T05:01:37.599Z",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "last_health_assessment": "2026-12-23T05:43:31.320Z",
+      "created_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "mock-patient-8",
@@ -125,8 +125,8 @@
       "address": "77 Boat Club Road, RA Puram, Chennai",
       "health_score": 58,
       "health_status": "Critical",
-      "last_health_assessment": "2026-12-10T05:01:37.599Z",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "last_health_assessment": "2026-12-23T05:43:31.320Z",
+      "created_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-id",
@@ -139,7 +139,7 @@
       "gender": "Male",
       "date_of_birth": "1982-08-21",
       "address": "Medcare Main Hospital Tower, Suite 402, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-2",
@@ -152,7 +152,7 @@
       "gender": "Female",
       "date_of_birth": "1985-03-12",
       "address": "Cardiology Pavilion, Wing A, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-3",
@@ -165,7 +165,7 @@
       "gender": "Male",
       "date_of_birth": "1979-11-04",
       "address": "Neuroscience Center, Floor 5, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-4",
@@ -178,7 +178,7 @@
       "gender": "Female",
       "date_of_birth": "1988-06-18",
       "address": "Maternal & Serenity Wing, Floor 3, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-5",
@@ -191,7 +191,7 @@
       "gender": "Male",
       "date_of_birth": "1984-09-29",
       "address": "Internal Medicine OPD, Medcare Main Hospital",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-6",
@@ -204,7 +204,7 @@
       "gender": "Female",
       "date_of_birth": "1980-04-17",
       "address": "Orthopedics & Joint Center, Wing C, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-7",
@@ -217,7 +217,7 @@
       "gender": "Male",
       "date_of_birth": "1986-12-08",
       "address": "Pediatrics Pavilion, Wing D, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-8",
@@ -230,7 +230,7 @@
       "gender": "Female",
       "date_of_birth": "1987-07-03",
       "address": "Dermatology & Wellness Suite, Floor 2, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-nurse-id",
@@ -243,7 +243,7 @@
       "gender": "Female",
       "date_of_birth": "1992-07-15",
       "address": "Staff Quarters B-12, Medcare Campus",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-nurse-2",
@@ -256,7 +256,7 @@
       "gender": "Male",
       "date_of_birth": "1994-01-22",
       "address": "Staff Quarters A-04, Medcare Campus",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-nurse-3",
@@ -269,7 +269,7 @@
       "gender": "Female",
       "date_of_birth": "1995-05-09",
       "address": "Staff Quarters C-08, Medcare Campus",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-nurse-4",
@@ -282,7 +282,7 @@
       "gender": "Male",
       "date_of_birth": "1990-10-18",
       "address": "ICU Staff Block, Medcare Campus",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-driver-id",
@@ -295,7 +295,7 @@
       "gender": "Male",
       "date_of_birth": "1989-12-05",
       "address": "Fleet Operations Unit, Medcare Ambulance Depot",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-driver-2",
@@ -308,7 +308,7 @@
       "gender": "Male",
       "date_of_birth": "1991-04-16",
       "address": "North Division Emergency Bay, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-driver-3",
@@ -321,7 +321,7 @@
       "gender": "Male",
       "date_of_birth": "1987-09-12",
       "address": "South Emergency Dispatch Station, Adyar, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-family-id",
@@ -334,7 +334,7 @@
       "gender": "Female",
       "date_of_birth": "1994-10-30",
       "address": "42 Serenity Boulevard, Green Glen, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-family-2",
@@ -347,7 +347,7 @@
       "gender": "Male",
       "date_of_birth": "1993-03-19",
       "address": "42 Serenity Boulevard, Green Glen, Chennai",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "created_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "mock-family-3",
@@ -360,7 +360,7 @@
       "gender": "Female",
       "date_of_birth": "1970-06-08",
       "address": "15 Ocean Breeze Apts, Besant Nagar, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-admin-id",
@@ -373,7 +373,7 @@
       "gender": "Male",
       "date_of_birth": "1980-02-14",
       "address": "Medcare Executive Suite 101, Chennai",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     }
   ],
   "doctors": [
@@ -392,7 +392,7 @@
         "Heart Rhythm",
         "Lipid Management"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-2",
@@ -409,7 +409,7 @@
         "Stress Test",
         "Hypertension"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-3",
@@ -426,7 +426,7 @@
         "EEG",
         "Migraine Care"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-4",
@@ -443,7 +443,7 @@
         "Obstetric Ultrasound",
         "Prenatal Wellness"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-5",
@@ -460,7 +460,7 @@
         "Diabetes",
         "Health Screening"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-6",
@@ -477,7 +477,7 @@
         "Joint Replacement",
         "Physiotherapy"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-7",
@@ -494,7 +494,7 @@
         "Immunization",
         "Child Nutrition"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "mock-doctor-8",
@@ -511,15 +511,60 @@
         "Allergy Patch Test",
         "Skin Care"
       ],
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     }
   ],
   "appointments": [
     {
+      "id": "apt-mxzy3ycx",
+      "patient_id": "mock-patient-id",
+      "doctor_id": "mock-doctor-3",
+      "scheduled_at": "2026-12-28T14:00:00.000Z",
+      "duration_min": 30,
+      "type": "Online",
+      "status": "upcoming",
+      "reason": "fever",
+      "notes": "",
+      "location": "Virtual Consultation Room",
+      "meeting_link": "https://meet.medcare.com/apt-mxzy3ycx",
+      "created_at": "2026-12-23T09:43:54.801Z",
+      "updated_at": "2026-12-23T09:43:54.801Z"
+    },
+    {
+      "id": "apt-mxzy3n0x",
+      "patient_id": "mock-patient-id",
+      "doctor_id": "mock-doctor-3",
+      "scheduled_at": "2026-12-24T12:30:00.000Z",
+      "duration_min": 30,
+      "type": "In-Person",
+      "status": "upcoming",
+      "reason": "Regular visit",
+      "notes": "",
+      "location": "Medcare Main Hospital",
+      "meeting_link": null,
+      "created_at": "2026-12-23T09:43:40.113Z",
+      "updated_at": "2026-12-23T09:43:40.113Z"
+    },
+    {
+      "id": "apt-mxzxzmqb",
+      "patient_id": "mock-patient-id",
+      "doctor_id": "mock-doctor-4",
+      "scheduled_at": "2027-01-17T07:30",
+      "duration_min": 30,
+      "type": "In-Person",
+      "status": "upcoming",
+      "reason": "Regular visit",
+      "notes": "",
+      "location": "Medcare Main Hospital",
+      "meeting_link": null,
+      "created_at": "2026-12-23T09:40:33.107Z",
+      "updated_at": "2026-12-23T09:40:33.107Z"
+    },
+    {
       "id": "apt-001",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-10T05:30:00.000Z",
+      "scheduled_at": "2026-12-23T05:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -527,14 +572,14 @@
       "notes": "Please bring your recent fasting lipid blood report.",
       "location": "Cardiology Pavilion - Wing A, Room 204",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-002",
       "patient_id": "mock-patient-8",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-10T09:00:00.000Z",
+      "scheduled_at": "2026-12-23T09:00:00.000Z",
       "duration_min": 45,
       "type": "In-Person",
       "status": "upcoming",
@@ -542,14 +587,14 @@
       "notes": "Bring Holter monitor readings and discharge summary.",
       "location": "Cardiology ICU Consult Suite 201",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-003",
       "patient_id": "mock-patient-4",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-10T10:30:00.000Z",
+      "scheduled_at": "2026-12-23T10:30:00.000Z",
       "duration_min": 30,
       "type": "Online",
       "status": "upcoming",
@@ -557,14 +602,14 @@
       "notes": "Review 14-day morning and evening BP diary.",
       "location": "Virtual Serenity Consultation Room",
       "meeting_link": "https://meet.medcare.com/apt-cardio-40912",
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-004",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-4",
-      "scheduled_at": "2026-12-11T05:00:00.000Z",
+      "scheduled_at": "2026-12-24T05:00:00.000Z",
       "duration_min": 45,
       "type": "Online",
       "status": "upcoming",
@@ -572,14 +617,14 @@
       "notes": "Review fetal kick logs and prenatal vitamin compliance.",
       "location": "Virtual Serenity Consultation Room",
       "meeting_link": "https://meet.medcare.com/apt-maternity-88219",
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-005",
       "patient_id": "mock-patient-2",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-11T09:30:00.000Z",
+      "scheduled_at": "2026-12-24T09:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -587,14 +632,14 @@
       "notes": "Check ECG and treadmill exercise tolerance.",
       "location": "Cardiology Pavilion - Wing A, Room 204",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-006",
       "patient_id": "mock-patient-3",
       "doctor_id": "mock-doctor-4",
-      "scheduled_at": "2026-12-11T06:00:00.000Z",
+      "scheduled_at": "2026-12-24T06:00:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -602,14 +647,14 @@
       "notes": "Second trimester anatomy scan review.",
       "location": "Maternity Wing - Floor 3",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-007",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-3",
-      "scheduled_at": "2026-12-14T05:30:00.000Z",
+      "scheduled_at": "2026-12-27T05:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -617,14 +662,14 @@
       "notes": "Evaluate mild trimester-related insomnia and ergonomic posture.",
       "location": "Neuroscience Center - Floor 5, Room 512",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-008",
       "patient_id": "mock-patient-6",
       "doctor_id": "mock-doctor-6",
-      "scheduled_at": "2026-12-12T04:30:00.000Z",
+      "scheduled_at": "2026-12-25T04:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -632,14 +677,14 @@
       "notes": "Assess knee flexion range and physiotherapy progression.",
       "location": "Orthopedics Wing C, Room 302",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-009",
       "patient_id": "mock-patient-5",
       "doctor_id": "mock-doctor-4",
-      "scheduled_at": "2026-12-13T08:30:00.000Z",
+      "scheduled_at": "2026-12-26T08:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "upcoming",
@@ -647,14 +692,14 @@
       "notes": "Discuss glucose tolerance screening schedule.",
       "location": "Maternity Wing - Floor 3",
       "meeting_link": null,
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-010",
       "patient_id": "mock-patient-7",
       "doctor_id": "mock-doctor-8",
-      "scheduled_at": "2026-12-12T11:00:00.000Z",
+      "scheduled_at": "2026-12-25T11:00:00.000Z",
       "duration_min": 20,
       "type": "Online",
       "status": "upcoming",
@@ -662,14 +707,14 @@
       "notes": "Review topical moisturizer response.",
       "location": "Virtual Serenity Consultation Room",
       "meeting_link": "https://meet.medcare.com/apt-derm-55102",
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "apt-011",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-03T05:30:00.000Z",
+      "scheduled_at": "2026-12-16T05:30:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "completed",
@@ -677,14 +722,14 @@
       "notes": "Resting ECG normal. Started low-dose statin and Vitamin D3 replenishment.",
       "location": "Cardiology Pavilion - Wing A, Room 204",
       "meeting_link": null,
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-12-03T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "apt-012",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-5",
-      "scheduled_at": "2026-11-26T04:00:00.000Z",
+      "scheduled_at": "2026-12-09T04:00:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "completed",
@@ -692,14 +737,14 @@
       "notes": "Prescribed mild antihistamine and advised steam inhalation.",
       "location": "Internal Medicine OPD, Room 108",
       "meeting_link": null,
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-11-26T04:30:00.000Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-09T04:30:00.000Z"
     },
     {
       "id": "apt-013",
       "patient_id": "mock-patient-2",
       "doctor_id": "mock-doctor-id",
-      "scheduled_at": "2026-12-05T08:00:00.000Z",
+      "scheduled_at": "2026-12-18T08:00:00.000Z",
       "duration_min": 30,
       "type": "In-Person",
       "status": "completed",
@@ -707,14 +752,14 @@
       "notes": "Ejection fraction stable at 58%. Continue dual antiplatelet therapy.",
       "location": "Cardiology Pavilion - Wing A, Room 204",
       "meeting_link": null,
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-12-05T08:30:00.000Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-18T08:30:00.000Z"
     },
     {
       "id": "apt-014",
       "patient_id": "mock-patient-id",
       "doctor_id": "mock-doctor-8",
-      "scheduled_at": "2026-12-07T11:30:00.000Z",
+      "scheduled_at": "2026-12-20T11:30:00.000Z",
       "duration_min": 20,
       "type": "Online",
       "status": "cancelled",
@@ -722,8 +767,8 @@
       "notes": "Patient requested rescheduling after maternity scan.",
       "location": "Virtual Consultation Room",
       "meeting_link": null,
-      "created_at": "2026-12-03T05:01:37.599Z",
-      "updated_at": "2026-12-06T06:30:00.000Z"
+      "created_at": "2026-12-16T05:43:31.320Z",
+      "updated_at": "2026-12-19T06:30:00.000Z"
     }
   ],
   "prescriptions": [
@@ -734,8 +779,8 @@
       "appointment_id": "apt-011",
       "diagnosis": "Mild Cardiovascular Exertion & Vitamin D Insufficiency",
       "notes": "Maintain low-sodium Mediterranean diet. Continue 30 mins brisk walking. Retest lipids in 8 weeks.",
-      "issued_at": "2026-12-03T06:00:00.000Z",
-      "created_at": "2026-12-03T06:00:00.000Z",
+      "issued_at": "2026-12-16T06:00:00.000Z",
+      "created_at": "2026-12-16T06:00:00.000Z",
       "medicines": [
         {
           "id": "med-001",
@@ -773,8 +818,8 @@
       "appointment_id": null,
       "diagnosis": "Gestational Prenatal Wellness — 28th Week",
       "notes": "Stay hydrated with at least 3 liters of water daily. Record fetal kick count after main meals.",
-      "issued_at": "2026-12-07T04:30:00.000Z",
-      "created_at": "2026-12-07T04:30:00.000Z",
+      "issued_at": "2026-12-20T04:30:00.000Z",
+      "created_at": "2026-12-20T04:30:00.000Z",
       "medicines": [
         {
           "id": "med-004",
@@ -812,8 +857,8 @@
       "appointment_id": "apt-012",
       "diagnosis": "Seasonal Allergic Rhinitis & Mild Acid Reflux",
       "notes": "Avoid cold beverages and pollen exposure during early mornings.",
-      "issued_at": "2026-11-26T04:30:00.000Z",
-      "created_at": "2026-11-26T04:30:00.000Z",
+      "issued_at": "2026-12-09T04:30:00.000Z",
+      "created_at": "2026-12-09T04:30:00.000Z",
       "medicines": [
         {
           "id": "med-007",
@@ -842,8 +887,8 @@
       "appointment_id": "apt-013",
       "diagnosis": "Coronary Artery Disease — Post-Stent Maintenance",
       "notes": "Strict compliance with antiplatelet therapy. Follow-up echocardiogram in 3 months.",
-      "issued_at": "2026-12-05T08:45:00.000Z",
-      "created_at": "2026-12-05T08:45:00.000Z",
+      "issued_at": "2026-12-18T08:45:00.000Z",
+      "created_at": "2026-12-18T08:45:00.000Z",
       "medicines": [
         {
           "id": "med-009",
@@ -881,8 +926,8 @@
       "appointment_id": null,
       "diagnosis": "Type 2 Diabetes Mellitus & Essential Hypertension",
       "notes": "Target fasting glucose < 110 mg/dL. Reduce refined carbohydrates and walk 40 minutes daily.",
-      "issued_at": "2026-12-04T10:30:00.000Z",
-      "created_at": "2026-12-04T10:30:00.000Z",
+      "issued_at": "2026-12-17T10:30:00.000Z",
+      "created_at": "2026-12-17T10:30:00.000Z",
       "medicines": [
         {
           "id": "med-012",
@@ -911,8 +956,8 @@
       "appointment_id": null,
       "diagnosis": "Post-Arthroscopic ACL Reconstruction Recovery",
       "notes": "Continue ice compression 15 mins after physiotherapy exercises. Use knee brace while walking.",
-      "issued_at": "2026-12-06T06:30:00.000Z",
-      "created_at": "2026-12-06T06:30:00.000Z",
+      "issued_at": "2026-12-19T06:30:00.000Z",
+      "created_at": "2026-12-19T06:30:00.000Z",
       "medicines": [
         {
           "id": "med-014",
@@ -941,8 +986,8 @@
       "appointment_id": null,
       "diagnosis": "Paroxysmal Atrial Fibrillation & Heart Failure Stabilization",
       "notes": "Strict fluid limit 1.5L/day. Weigh daily each morning and report gain > 1.5kg in 48 hours.",
-      "issued_at": "2026-12-08T12:30:00.000Z",
-      "created_at": "2026-12-08T12:30:00.000Z",
+      "issued_at": "2026-12-21T12:30:00.000Z",
+      "created_at": "2026-12-21T12:30:00.000Z",
       "medicines": [
         {
           "id": "med-016",
@@ -1007,8 +1052,8 @@
           "status": "Optimal"
         }
       ],
-      "report_date": "2026-12-07",
-      "created_at": "2026-12-07T08:30:00.000Z"
+      "report_date": "2026-12-20",
+      "created_at": "2026-12-20T08:30:00.000Z"
     },
     {
       "id": "rep-002",
@@ -1045,8 +1090,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-11-28",
-      "created_at": "2026-11-28T06:00:00.000Z"
+      "report_date": "2026-12-11",
+      "created_at": "2026-12-11T06:00:00.000Z"
     },
     {
       "id": "rep-003",
@@ -1083,8 +1128,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-11-22",
-      "created_at": "2026-11-22T10:30:00.000Z"
+      "report_date": "2026-12-05",
+      "created_at": "2026-12-05T10:30:00.000Z"
     },
     {
       "id": "rep-004",
@@ -1127,8 +1172,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-11-15",
-      "created_at": "2026-11-15T04:15:00.000Z"
+      "report_date": "2026-11-28",
+      "created_at": "2026-11-28T04:15:00.000Z"
     },
     {
       "id": "rep-005",
@@ -1159,8 +1204,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-12-05",
-      "created_at": "2026-12-05T07:30:00.000Z"
+      "report_date": "2026-12-18",
+      "created_at": "2026-12-18T07:30:00.000Z"
     },
     {
       "id": "rep-006",
@@ -1191,8 +1236,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-12-04",
-      "created_at": "2026-12-04T05:00:00.000Z"
+      "report_date": "2026-12-17",
+      "created_at": "2026-12-17T05:00:00.000Z"
     },
     {
       "id": "rep-007",
@@ -1223,8 +1268,8 @@
           "status": "Borderline"
         }
       ],
-      "report_date": "2026-12-06",
-      "created_at": "2026-12-06T03:30:00.000Z"
+      "report_date": "2026-12-19",
+      "created_at": "2026-12-19T03:30:00.000Z"
     },
     {
       "id": "rep-008",
@@ -1255,8 +1300,8 @@
           "status": "Recovering"
         }
       ],
-      "report_date": "2026-12-02",
-      "created_at": "2026-12-02T09:30:00.000Z"
+      "report_date": "2026-12-15",
+      "created_at": "2026-12-15T09:30:00.000Z"
     },
     {
       "id": "rep-009",
@@ -1281,8 +1326,8 @@
           "status": "Normal"
         }
       ],
-      "report_date": "2026-11-30",
-      "created_at": "2026-11-30T06:30:00.000Z"
+      "report_date": "2026-12-13",
+      "created_at": "2026-12-13T06:30:00.000Z"
     },
     {
       "id": "rep-010",
@@ -1313,8 +1358,8 @@
           "status": "Actionable"
         }
       ],
-      "report_date": "2026-12-08",
-      "created_at": "2026-12-08T11:45:00.000Z"
+      "report_date": "2026-12-21",
+      "created_at": "2026-12-21T11:45:00.000Z"
     }
   ],
   "messages": [
@@ -1323,129 +1368,159 @@
       "sender_id": "mock-patient-id",
       "receiver_id": "mock-doctor-id",
       "content": "Good morning Dr. Smith! I have taken the prescribed Metoprolol 25mg dosage for 5 days now and feel much calmer.",
-      "created_at": "2026-12-08T17:01:37.599Z"
+      "created_at": "2026-12-21T17:43:31.320Z"
     },
     {
       "id": "msg-002",
       "sender_id": "mock-doctor-id",
       "receiver_id": "mock-patient-id",
       "content": "Good morning Alex! That is very reassuring. Please keep recording your morning resting pulse in the vitals tracker.",
-      "created_at": "2026-12-08T18:01:37.599Z"
+      "created_at": "2026-12-21T18:43:31.320Z"
     },
     {
       "id": "msg-003",
       "sender_id": "mock-patient-id",
       "receiver_id": "mock-doctor-id",
       "content": "Will do doctor! I just logged my vitals today: 120/80 mmHg and pulse 72 bpm.",
-      "created_at": "2026-12-09T17:01:37.599Z"
+      "created_at": "2026-12-22T17:43:31.320Z"
     },
     {
       "id": "msg-004",
       "sender_id": "mock-doctor-id",
       "receiver_id": "mock-patient-id",
       "content": "Excellent readings. Looking forward to our follow-up review today at 11:00 AM.",
-      "created_at": "2026-12-10T01:01:37.599Z"
+      "created_at": "2026-12-23T01:43:31.320Z"
     },
     {
       "id": "msg-005",
       "sender_id": "mock-patient-id",
       "receiver_id": "mock-doctor-4",
       "content": "Hi Dr. Wong, the baby has been super active this week — counted 16 kicks after dinner yesterday!",
-      "created_at": "2026-12-09T09:01:37.599Z"
+      "created_at": "2026-12-22T09:43:31.320Z"
     },
     {
       "id": "msg-006",
       "sender_id": "mock-doctor-4",
       "receiver_id": "mock-patient-id",
       "content": "Wonderful news Alex! That is a great sign of fetal well-being. See you on our video consult tomorrow at 10:30 AM.",
-      "created_at": "2026-12-09T11:01:37.599Z"
+      "created_at": "2026-12-22T11:43:31.320Z"
     },
     {
       "id": "msg-007",
       "sender_id": "mock-nurse-id",
       "receiver_id": "mock-patient-id",
       "content": "Hi Alex, Nurse Clara here. Just a gentle reminder to take your evening iron tablet with citrus juice for maximum absorption!",
-      "created_at": "2026-12-09T23:01:37.599Z"
+      "created_at": "2026-12-22T23:43:31.320Z"
     },
     {
       "id": "msg-008",
       "sender_id": "mock-patient-id",
       "receiver_id": "mock-nurse-id",
       "content": "Thank you Clara! I just took it with fresh orange juice as suggested.",
-      "created_at": "2026-12-10T00:01:37.599Z"
+      "created_at": "2026-12-23T00:43:31.320Z"
     },
     {
       "id": "msg-009",
       "sender_id": "mock-family-id",
       "receiver_id": "mock-patient-id",
       "content": "Hey Alex! I saw your new CBC lab report uploaded — hemoglobin looks great! Need a ride to your cardiology appointment today?",
-      "created_at": "2026-12-10T02:01:37.599Z"
+      "created_at": "2026-12-23T02:43:31.320Z"
     },
     {
       "id": "msg-010",
       "sender_id": "mock-patient-id",
       "receiver_id": "mock-family-id",
       "content": "Thanks Sarah! Yes, pickup at 10:15 AM would be amazing.",
-      "created_at": "2026-12-10T03:01:37.599Z"
+      "created_at": "2026-12-23T03:43:31.320Z"
     },
     {
       "id": "msg-011",
       "sender_id": "mock-patient-2",
       "receiver_id": "mock-doctor-id",
       "content": "Dr. Smith, I completed my 2D Echocardiogram at Wing A. Should I continue Ramipril 5mg before tomorrow’s stress test?",
-      "created_at": "2026-12-09T14:01:37.599Z"
+      "created_at": "2026-12-22T14:43:31.320Z"
     },
     {
       "id": "msg-012",
       "sender_id": "mock-doctor-id",
       "receiver_id": "mock-patient-2",
       "content": "Hi John, yes please take your regular morning Ramipril with a light breakfast. Avoid caffeine 4 hours before the test.",
-      "created_at": "2026-12-09T15:01:37.599Z"
+      "created_at": "2026-12-22T15:43:31.320Z"
     },
     {
       "id": "msg-013",
       "sender_id": "mock-patient-4",
       "receiver_id": "mock-doctor-id",
       "content": "Good morning Doctor. My morning BP readings averaged 134/86 this week. Ready for our 4 PM tele-consult.",
-      "created_at": "2026-12-10T00:01:37.599Z"
+      "created_at": "2026-12-23T00:43:31.320Z"
     },
     {
       "id": "msg-014",
       "sender_id": "mock-doctor-id",
       "receiver_id": "mock-patient-4",
       "content": "Great progress Ravi! We will review whether to keep your current dose steady on today’s call.",
-      "created_at": "2026-12-10T01:01:37.599Z"
+      "created_at": "2026-12-23T01:43:31.320Z"
     },
     {
       "id": "msg-015",
       "sender_id": "mock-patient-8",
       "receiver_id": "mock-doctor-id",
       "content": "Doctor, my resting heart rate dropped to 66 bpm today and I have no palpitations since starting Bisoprolol.",
-      "created_at": "2026-12-09T22:01:37.599Z"
+      "created_at": "2026-12-22T22:43:31.320Z"
     },
     {
       "id": "msg-016",
       "sender_id": "mock-doctor-id",
       "receiver_id": "mock-patient-8",
       "content": "That is the exact response we wanted, Vikram. We will review your Holter telemetry strips together at 2:30 PM.",
-      "created_at": "2026-12-09T23:01:37.599Z"
+      "created_at": "2026-12-22T23:43:31.320Z"
     },
     {
       "id": "msg-017",
       "sender_id": "mock-family-id",
       "receiver_id": "mock-patient-2",
       "content": "Dad, did you take your afternoon Clopidogrel tablet? Let me know if you need a prescription refill.",
-      "created_at": "2026-12-09T20:01:37.599Z"
+      "created_at": "2026-12-22T20:43:31.320Z"
     },
     {
       "id": "msg-018",
       "sender_id": "mock-patient-2",
       "receiver_id": "mock-family-id",
       "content": "Just took it right after lunch! Still have plenty of stock for this month.",
-      "created_at": "2026-12-09T21:01:37.599Z"
+      "created_at": "2026-12-22T21:43:31.320Z"
     }
   ],
   "emergencies": [
+    {
+      "id": "sos-mxzybema",
+      "patient_id": "mock-patient-id",
+      "driver_id": "mock-driver-id",
+      "latitude": 11.00555,
+      "longitude": 76.96612,
+      "address": "Coimbatore, Tamil Nadu, India",
+      "type": "Medical Emergency",
+      "priority": "P1",
+      "status": "dispatched",
+      "notes": "{}",
+      "eta_minutes": 5,
+      "created_at": "2026-12-23T09:49:42.466Z",
+      "updated_at": "2026-12-23T09:49:42.466Z"
+    },
+    {
+      "id": "sos-mxzq4xjl",
+      "patient_id": "mock-patient-id",
+      "driver_id": "mock-driver-id",
+      "latitude": 11.00555,
+      "longitude": 76.96612,
+      "address": "Coimbatore, Tamil Nadu, India",
+      "type": "Medical Emergency",
+      "priority": "P1",
+      "status": "cancelled",
+      "notes": "{}",
+      "eta_minutes": 5,
+      "created_at": "2026-12-23T06:00:43.473Z",
+      "updated_at": "2026-12-23T06:08:13.828Z"
+    },
     {
       "id": "sos-001",
       "patient_id": "mock-patient-id",
@@ -1455,11 +1530,11 @@
       "address": "42 Serenity Boulevard, Green Glen, Chennai",
       "type": "ALS Ambulance",
       "priority": "P1",
-      "status": "dispatched",
+      "status": "cancelled",
       "notes": "{\"dropoff_address\":\"Medcare Main Hospital Emergency Wing\",\"user_notes\":\"Sudden chest tightness and shortness of breath — ALS telemetry requested\",\"caller_relationship\":\"Self\",\"ambulance_unit\":\"Medic-04 (Advanced Life Support Unit)\",\"assigned_driver_name\":\"Michael Driver\",\"driver_phone\":\"+91 98765 43214\"}",
       "eta_minutes": 5,
-      "created_at": "2026-12-10T04:46:37.599Z",
-      "updated_at": "2026-12-10T04:51:37.599Z"
+      "created_at": "2026-12-23T05:28:31.320Z",
+      "updated_at": "2026-12-23T05:58:21.862Z"
     },
     {
       "id": "sos-002",
@@ -1473,8 +1548,8 @@
       "status": "pending",
       "notes": "{\"dropoff_address\":\"Medcare Main Hospital Cardiac Emergency\",\"user_notes\":\"Elderly cardiac patient experiencing dizziness and irregular pulse (126 bpm). Oxygen support needed.\"}",
       "eta_minutes": 8,
-      "created_at": "2026-12-10T04:55:37.599Z",
-      "updated_at": "2026-12-10T04:55:37.599Z"
+      "created_at": "2026-12-23T05:37:31.320Z",
+      "updated_at": "2026-12-23T05:37:31.320Z"
     },
     {
       "id": "sos-003",
@@ -1486,10 +1561,10 @@
       "type": "BLS Ambulance",
       "priority": "P2",
       "status": "pending",
-      "notes": "{\"dropoff_address\":\"Medcare Orthopedics Wing C, Chennai\",\"scheduled_at\":\"2026-12-11T04:00:00.000Z\",\"user_notes\":\"Post-op ACL surgery patient requires stretcher-assisted transfer for follow-up exam.\"}",
+      "notes": "{\"dropoff_address\":\"Medcare Orthopedics Wing C, Chennai\",\"scheduled_at\":\"2026-12-24T04:00:00.000Z\",\"user_notes\":\"Post-op ACL surgery patient requires stretcher-assisted transfer for follow-up exam.\"}",
       "eta_minutes": 12,
-      "created_at": "2026-12-10T04:36:37.599Z",
-      "updated_at": "2026-12-10T04:36:37.599Z"
+      "created_at": "2026-12-23T05:18:31.320Z",
+      "updated_at": "2026-12-23T05:18:31.320Z"
     },
     {
       "id": "sos-004",
@@ -1500,11 +1575,11 @@
       "address": "42 Serenity Boulevard, Green Glen, Chennai",
       "type": "PTV Transport",
       "priority": "P3",
-      "status": "pending",
-      "notes": "{\"dropoff_address\":\"Medcare Maternity Wing, Floor 3, Chennai\",\"scheduled_at\":\"2026-12-14T04:30:00.000Z\",\"user_notes\":\"Comfortable non-emergency transfer for 3rd trimester clinic visit.\"}",
+      "status": "cancelled",
+      "notes": "{\"dropoff_address\":\"Medcare Maternity Wing, Floor 3, Chennai\",\"scheduled_at\":\"2026-12-27T04:30:00.000Z\",\"user_notes\":\"Comfortable non-emergency transfer for 3rd trimester clinic visit.\"}",
       "eta_minutes": null,
-      "created_at": "2026-12-10T04:16:37.599Z",
-      "updated_at": "2026-12-10T04:16:37.599Z"
+      "created_at": "2026-12-23T04:58:31.320Z",
+      "updated_at": "2026-12-23T06:00:30.814Z"
     },
     {
       "id": "sos-005",
@@ -1518,8 +1593,8 @@
       "status": "completed",
       "notes": "{\"dropoff_address\":\"Medcare Main Hospital Emergency Wing\",\"user_notes\":\"Severe hypoglycemia episode stabilized en route with IV dextrose.\"}",
       "eta_minutes": 0,
-      "created_at": "2026-12-10T01:01:37.599Z",
-      "updated_at": "2026-12-10T02:01:37.599Z"
+      "created_at": "2026-12-23T01:43:31.320Z",
+      "updated_at": "2026-12-23T02:43:31.320Z"
     },
     {
       "id": "sos-006",
@@ -1533,8 +1608,8 @@
       "status": "completed",
       "notes": "{\"dropoff_address\":\"Medcare Main Hospital Cardiac Cath Lab\",\"user_notes\":\"Routine post-stent transfer completed safely with continuous ECG.\"}",
       "eta_minutes": 0,
-      "created_at": "2026-12-08T05:01:37.599Z",
-      "updated_at": "2026-12-08T05:36:37.599Z"
+      "created_at": "2026-12-21T05:43:31.320Z",
+      "updated_at": "2026-12-21T06:18:31.320Z"
     },
     {
       "id": "sos-007",
@@ -1548,11 +1623,47 @@
       "status": "completed",
       "notes": "{\"dropoff_address\":\"Medcare Maternity Pavilion, Chennai\",\"user_notes\":\"Scheduled prenatal checkup transfer.\"}",
       "eta_minutes": 0,
-      "created_at": "2026-12-07T05:01:37.599Z",
-      "updated_at": "2026-12-07T05:41:37.599Z"
+      "created_at": "2026-12-20T05:43:31.320Z",
+      "updated_at": "2026-12-20T06:23:31.320Z"
     }
   ],
   "nurse_tasks": [
+    {
+      "id": "nt-mxzykn2e",
+      "nurse_id": "mock-nurse-id",
+      "patient_id": "mock-patient-8",
+      "task": "home tour with dhana*-+o\n\n\n\n",
+      "ward": "Ward B",
+      "priority": "normal",
+      "status": "pending",
+      "scheduled_at": "2026-12-23T04:25:00.000Z",
+      "completed_at": null,
+      "created_at": "2026-12-23T09:56:53.318Z"
+    },
+    {
+      "id": "nt-mxzyidv5",
+      "nurse_id": "mock-nurse-id",
+      "patient_id": "mock-patient-id",
+      "task": "vishal ooda jolly ku ",
+      "ward": "Ward B",
+      "priority": "critical",
+      "status": "pending",
+      "scheduled_at": "2026-12-23T04:24:00.000Z",
+      "completed_at": null,
+      "created_at": "2026-12-23T09:55:08.081Z"
+    },
+    {
+      "id": "nt-mxzyhgln",
+      "nurse_id": "mock-nurse-3",
+      "patient_id": "mock-patient-2",
+      "task": "Summa vishal ooda entertainment ku ",
+      "ward": "Ward B",
+      "priority": "critical",
+      "status": "pending",
+      "scheduled_at": "2026-12-23T04:23:00.000Z",
+      "completed_at": null,
+      "created_at": "2026-12-23T09:54:24.971Z"
+    },
     {
       "id": "nt-001",
       "nurse_id": "mock-nurse-id",
@@ -1561,9 +1672,9 @@
       "ward": "Wing B - Suite 102",
       "priority": "high",
       "status": "pending",
-      "scheduled_at": "2026-12-10T07:01:37.599Z",
+      "scheduled_at": "2026-12-23T07:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     },
     {
       "id": "nt-002",
@@ -1573,9 +1684,9 @@
       "ward": "Wing B - Suite 102",
       "priority": "normal",
       "status": "done",
-      "scheduled_at": "2026-12-10T01:01:37.599Z",
-      "completed_at": "2026-12-10T02:01:37.599Z",
-      "created_at": "2026-12-09T05:01:37.599Z"
+      "scheduled_at": "2026-12-23T01:43:31.320Z",
+      "completed_at": "2026-12-23T02:43:31.320Z",
+      "created_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "nt-003",
@@ -1585,9 +1696,9 @@
       "ward": "Cardiac ICU - Bed 04",
       "priority": "critical",
       "status": "pending",
-      "scheduled_at": "2026-12-10T06:01:37.599Z",
+      "scheduled_at": "2026-12-23T06:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     },
     {
       "id": "nt-004",
@@ -1597,9 +1708,9 @@
       "ward": "Wing A - Room 204",
       "priority": "normal",
       "status": "pending",
-      "scheduled_at": "2026-12-10T08:01:37.599Z",
+      "scheduled_at": "2026-12-23T08:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     },
     {
       "id": "nt-005",
@@ -1609,9 +1720,9 @@
       "ward": "Wing B - Room 108",
       "priority": "high",
       "status": "pending",
-      "scheduled_at": "2026-12-10T09:01:37.599Z",
+      "scheduled_at": "2026-12-23T09:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     },
     {
       "id": "nt-006",
@@ -1621,9 +1732,9 @@
       "ward": "Maternity Wing - Room 305",
       "priority": "high",
       "status": "done",
-      "scheduled_at": "2026-12-10T00:01:37.599Z",
-      "completed_at": "2026-12-10T01:01:37.599Z",
-      "created_at": "2026-12-09T05:01:37.599Z"
+      "scheduled_at": "2026-12-23T00:43:31.320Z",
+      "completed_at": "2026-12-23T01:43:31.320Z",
+      "created_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "nt-007",
@@ -1633,9 +1744,9 @@
       "ward": "Orthopedics Wing C - Room 302",
       "priority": "normal",
       "status": "pending",
-      "scheduled_at": "2026-12-10T07:01:37.599Z",
+      "scheduled_at": "2026-12-23T07:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     },
     {
       "id": "nt-008",
@@ -1645,9 +1756,9 @@
       "ward": "Maternity Wing - Room 310",
       "priority": "normal",
       "status": "in-progress",
-      "scheduled_at": "2026-12-10T06:01:37.599Z",
+      "scheduled_at": "2026-12-23T06:43:31.320Z",
       "completed_at": null,
-      "created_at": "2026-12-10T05:01:37.599Z"
+      "created_at": "2026-12-23T05:43:31.320Z"
     }
   ],
   "nurse_attendance": {
@@ -1852,7 +1963,7 @@
       "weight": 68.2,
       "height": 168,
       "notes": "Optimal hemodynamics, patient relaxed, clear lung sounds.",
-      "recorded_at": "2026-12-10T03:01:37.599Z"
+      "recorded_at": "2026-12-23T03:43:31.320Z"
     },
     {
       "id": "vit-002",
@@ -1866,7 +1977,7 @@
       "weight": 68,
       "height": 168,
       "notes": "Stable post-breakfast reading.",
-      "recorded_at": "2026-12-09T03:01:37.599Z"
+      "recorded_at": "2026-12-22T03:43:31.320Z"
     },
     {
       "id": "vit-003",
@@ -1880,7 +1991,7 @@
       "weight": 67.8,
       "height": 168,
       "notes": "Resting morning vitals, normal sinus rhythm.",
-      "recorded_at": "2026-12-08T03:01:37.599Z"
+      "recorded_at": "2026-12-21T03:43:31.320Z"
     },
     {
       "id": "vit-004",
@@ -1894,7 +2005,7 @@
       "weight": 68.1,
       "height": 168,
       "notes": "Mild exertion after clinic stair climb.",
-      "recorded_at": "2026-12-07T03:01:37.599Z"
+      "recorded_at": "2026-12-20T03:43:31.320Z"
     },
     {
       "id": "vit-005",
@@ -1908,7 +2019,7 @@
       "weight": 79.4,
       "height": 176,
       "notes": "Well-controlled BP on Ramipril 5mg.",
-      "recorded_at": "2026-12-10T00:01:37.599Z"
+      "recorded_at": "2026-12-23T00:43:31.320Z"
     },
     {
       "id": "vit-006",
@@ -1922,7 +2033,7 @@
       "weight": 79.6,
       "height": 176,
       "notes": "Post-echocardiogram routine check.",
-      "recorded_at": "2026-12-08T05:01:37.599Z"
+      "recorded_at": "2026-12-21T05:43:31.320Z"
     },
     {
       "id": "vit-007",
@@ -1936,7 +2047,7 @@
       "weight": 59.5,
       "height": 163,
       "notes": "Normal obstetric clinic check.",
-      "recorded_at": "2026-12-10T01:01:37.599Z"
+      "recorded_at": "2026-12-23T01:43:31.320Z"
     },
     {
       "id": "vit-008",
@@ -1950,7 +2061,7 @@
       "weight": 84.2,
       "height": 172,
       "notes": "Fasting sugar 112 mg/dL. Mildly elevated systolic BP.",
-      "recorded_at": "2026-12-10T02:01:37.599Z"
+      "recorded_at": "2026-12-23T02:43:31.320Z"
     },
     {
       "id": "vit-009",
@@ -1964,7 +2075,7 @@
       "weight": 84.5,
       "height": 172,
       "notes": "Advised sodium reduction and hydration.",
-      "recorded_at": "2026-12-07T05:01:37.599Z"
+      "recorded_at": "2026-12-20T05:43:31.320Z"
     },
     {
       "id": "vit-010",
@@ -1978,7 +2089,7 @@
       "weight": 76,
       "height": 170,
       "notes": "On 2L/min nasal cannula oxygen. Telemetry closely monitored.",
-      "recorded_at": "2026-12-10T04:01:37.599Z"
+      "recorded_at": "2026-12-23T04:43:31.320Z"
     },
     {
       "id": "vit-011",
@@ -1992,7 +2103,7 @@
       "weight": 76.2,
       "height": 170,
       "notes": "Administered Bisoprolol 2.5mg per Dr. Smith order; heart rate trending down.",
-      "recorded_at": "2026-12-09T21:01:37.599Z"
+      "recorded_at": "2026-12-22T21:43:31.320Z"
     }
   ],
   "notifications": [
@@ -2003,7 +2114,7 @@
       "message": "Your cardiovascular consultation with Dr. John Smith is scheduled for today at 11:00 AM.",
       "type": "success",
       "read": false,
-      "created_at": "2026-12-10T03:01:37.599Z"
+      "created_at": "2026-12-23T03:43:31.320Z"
     },
     {
       "id": "notif-002",
@@ -2012,7 +2123,7 @@
       "message": "Your Complete Hemogram (CBC with ESR) lab results have been reviewed and uploaded.",
       "type": "info",
       "read": false,
-      "created_at": "2026-12-09T17:01:37.599Z"
+      "created_at": "2026-12-22T17:43:31.320Z"
     },
     {
       "id": "notif-003",
@@ -2021,7 +2132,7 @@
       "message": "Medic-04 ALS unit is en route to your address. Live ETA: 5 mins.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T04:47:37.599Z"
+      "created_at": "2026-12-23T05:29:31.320Z"
     },
     {
       "id": "notif-004",
@@ -2034,7 +2145,7 @@
         "type": "family_link_request"
       },
       "read": false,
-      "created_at": "2026-12-09T23:01:37.599Z"
+      "created_at": "2026-12-22T23:43:31.320Z"
     },
     {
       "id": "notif-005",
@@ -2043,7 +2154,7 @@
       "message": "Dr. Lisa Wong issued your Gestational Prenatal Wellness prescription.",
       "type": "info",
       "read": true,
-      "created_at": "2026-12-08T05:01:37.599Z"
+      "created_at": "2026-12-21T05:43:31.320Z"
     },
     {
       "id": "notif-006",
@@ -2052,7 +2163,7 @@
       "message": "You have 3 appointments today including Alex Patient (11:00 AM) and Vikram Reddy (2:30 PM).",
       "type": "info",
       "read": false,
-      "created_at": "2026-12-10T02:01:37.599Z"
+      "created_at": "2026-12-23T02:43:31.320Z"
     },
     {
       "id": "notif-007",
@@ -2061,7 +2172,7 @@
       "message": "Vikram Reddy’s 24-hour Holter telemetry summary has been uploaded.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T00:01:37.599Z"
+      "created_at": "2026-12-23T00:43:31.320Z"
     },
     {
       "id": "notif-008",
@@ -2070,7 +2181,7 @@
       "message": "2 patients have submitted pending nursing care requests for your review.",
       "type": "info",
       "read": false,
-      "created_at": "2026-12-10T04:01:37.599Z"
+      "created_at": "2026-12-23T04:43:31.320Z"
     },
     {
       "id": "notif-009",
@@ -2079,7 +2190,7 @@
       "message": "Vikram Reddy (Cardiac ICU Bed 04) requires hourly SpO2 & telemetry logging.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T03:01:37.599Z"
+      "created_at": "2026-12-23T03:43:31.320Z"
     },
     {
       "id": "notif-010",
@@ -2088,7 +2199,7 @@
       "message": "Unassigned P1 ALS request at 77 Boat Club Road, RA Puram. 2 pending dispatches waiting.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T04:55:37.599Z"
+      "created_at": "2026-12-23T05:37:31.320Z"
     },
     {
       "id": "notif-011",
@@ -2097,7 +2208,7 @@
       "message": "Medic-04 ALS ambulance is currently en route to 42 Serenity Boulevard.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T04:47:37.599Z"
+      "created_at": "2026-12-23T05:29:31.320Z"
     },
     {
       "id": "notif-012",
@@ -2106,7 +2217,7 @@
       "message": "Dr. John Smith updated John Doe’s cardiac maintenance prescription.",
       "type": "info",
       "read": false,
-      "created_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "notif-013",
@@ -2115,7 +2226,7 @@
       "message": "New feedback items require administrative review and resolution.",
       "type": "warning",
       "read": false,
-      "created_at": "2026-12-10T03:01:37.599Z"
+      "created_at": "2026-12-23T03:43:31.320Z"
     }
   ],
   "pregnancy_registrations": {
@@ -2131,12 +2242,12 @@
       "husband_phone": "+91 98765 43230",
       "insurance_provider": "Star Health MedShield Serenity",
       "insurance_policy_no": "SH-MED-883921",
-      "edd": "2027-03-04",
-      "last_period_date": "2026-05-28",
+      "edd": "2027-03-17",
+      "last_period_date": "2026-06-10",
       "assigned_doctor_id": "mock-doctor-4",
       "risk_level": "Low",
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     "mock-patient-5": {
       "id": "mock-patient-5",
@@ -2150,12 +2261,12 @@
       "husband_phone": "+91 98765 43299",
       "insurance_provider": "HDFC Ergo Optima Secure",
       "insurance_policy_no": "HE-MAT-441082",
-      "edd": "2027-04-15",
-      "last_period_date": "2026-07-09",
+      "edd": "2027-04-28",
+      "last_period_date": "2026-07-22",
       "assigned_doctor_id": "mock-doctor-4",
       "risk_level": "Medium",
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     }
   },
   "pregnancy_logs": {
@@ -2175,7 +2286,7 @@
         "mood": "Peaceful & optimistic",
         "notes": "First trimester nausea fully resolved. Started prenatal yoga twice weekly.",
         "baby_kick_count": 2,
-        "recorded_at": "2026-09-17T05:01:37.599Z"
+        "recorded_at": "2026-09-30T05:43:31.320Z"
       },
       {
         "id": "plog-002",
@@ -2192,7 +2303,7 @@
         "mood": "Excited & energetic",
         "notes": "Anomaly scan completed. Fetal movements started feeling like light flutters.",
         "baby_kick_count": 6,
-        "recorded_at": "2026-10-15T05:01:37.599Z"
+        "recorded_at": "2026-10-28T05:43:31.320Z"
       },
       {
         "id": "plog-003",
@@ -2209,7 +2320,7 @@
         "mood": "Happy & serene",
         "notes": "24-week scan confirmed normal growth percentile. Fetal movements prominent.",
         "baby_kick_count": 10,
-        "recorded_at": "2026-11-12T05:01:37.599Z"
+        "recorded_at": "2026-11-25T05:43:31.320Z"
       },
       {
         "id": "plog-004",
@@ -2225,7 +2336,7 @@
         "mood": "Calm and rested",
         "notes": "Elevated feet in evenings; swelling resolved quickly.",
         "baby_kick_count": 12,
-        "recorded_at": "2026-11-26T05:01:37.599Z"
+        "recorded_at": "2026-12-09T05:43:31.320Z"
       },
       {
         "id": "plog-005",
@@ -2242,7 +2353,7 @@
         "mood": "Loving every moment",
         "notes": "Entering Trimester 3! Baby responded to music and gentle belly taps.",
         "baby_kick_count": 16,
-        "recorded_at": "2026-12-09T05:01:37.599Z"
+        "recorded_at": "2026-12-22T05:43:31.320Z"
       }
     ],
     "mock-patient-5": [
@@ -2261,7 +2372,7 @@
         "mood": "Hopeful",
         "notes": "Magnesium-rich diet helping reduce calf cramps.",
         "baby_kick_count": 9,
-        "recorded_at": "2026-12-09T05:01:37.599Z"
+        "recorded_at": "2026-12-22T05:43:31.320Z"
       }
     ]
   },
@@ -2276,9 +2387,9 @@
         "time": "09:00 AM",
         "notifications_enabled": true,
         "completed_dates": [
-          "2026-12-09"
+          "2026-12-22"
         ],
-        "created_at": "2026-11-10T05:01:37.599Z"
+        "created_at": "2026-11-23T05:43:31.320Z"
       },
       {
         "id": "prem-002",
@@ -2289,9 +2400,9 @@
         "time": "02:00 PM",
         "notifications_enabled": true,
         "completed_dates": [
-          "2026-12-09"
+          "2026-12-22"
         ],
-        "created_at": "2026-11-10T05:01:37.599Z"
+        "created_at": "2026-11-23T05:43:31.320Z"
       },
       {
         "id": "prem-003",
@@ -2302,7 +2413,7 @@
         "time": "08:00 PM",
         "notifications_enabled": true,
         "completed_dates": [],
-        "created_at": "2026-11-10T05:01:37.599Z"
+        "created_at": "2026-11-23T05:43:31.320Z"
       },
       {
         "id": "prem-004",
@@ -2313,9 +2424,9 @@
         "time": "08:30 AM",
         "notifications_enabled": true,
         "completed_dates": [
-          "2026-12-09"
+          "2026-12-22"
         ],
-        "created_at": "2026-11-10T05:01:37.599Z"
+        "created_at": "2026-11-23T05:43:31.320Z"
       }
     ]
   },
@@ -2325,9 +2436,9 @@
         "id": "proom-001",
         "patient_id": "mock-patient-id",
         "room_type": "Deluxe Serenity Suite",
-        "booking_date": "2027-02-25",
+        "booking_date": "2027-03-10",
         "status": "confirmed",
-        "created_at": "2026-12-03T05:01:37.599Z"
+        "created_at": "2026-12-16T05:43:31.320Z"
       }
     ]
   },
@@ -2339,7 +2450,7 @@
       "relationship": "Sister / Primary Caregiver",
       "access_level": "Full Care",
       "status": "active",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "flink-002",
@@ -2348,7 +2459,7 @@
       "relationship": "Father",
       "access_level": "Health Monitoring",
       "status": "active",
-      "created_at": "2026-11-10T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z"
     },
     {
       "id": "flink-003",
@@ -2357,7 +2468,7 @@
       "relationship": "Cousin",
       "access_level": "Standard",
       "status": "pending",
-      "created_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "flink-004",
@@ -2365,8 +2476,8 @@
       "patient_id": "mock-patient-id",
       "relationship": "Spouse",
       "access_level": "Full Care",
-      "status": "pending",
-      "created_at": "2026-12-09T23:01:37.599Z"
+      "status": "active",
+      "created_at": "2026-12-22T23:43:31.320Z"
     }
   ],
   "nurse_requests": [
@@ -2376,11 +2487,11 @@
       "nurse_id": "mock-nurse-id",
       "service_type": "General Care",
       "reason": "Prenatal vitals monitoring & home wellness guidance",
-      "preferred_date": "2026-12-12",
+      "preferred_date": "2026-12-25",
       "preferred_time": "10:00 AM",
       "notes": "Ground floor residence with parking available.",
       "status": "accepted",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "created_at": "2026-12-16T05:43:31.320Z"
     },
     {
       "id": "nreq-002",
@@ -2388,11 +2499,11 @@
       "nurse_id": "mock-nurse-3",
       "service_type": "Blood Pressure Monitoring",
       "reason": "Evening blood pressure & fetal Doppler check",
-      "preferred_date": "2026-12-15",
+      "preferred_date": "2026-12-28",
       "preferred_time": "06:00 PM",
       "notes": "Please call upon arrival at main gate.",
       "status": "pending",
-      "created_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "nreq-003",
@@ -2400,11 +2511,11 @@
       "nurse_id": "mock-nurse-id",
       "service_type": "Diabetes Care",
       "reason": "Home fasting blood glucose profiling and insulin pen training",
-      "preferred_date": "2026-12-11",
+      "preferred_date": "2026-12-24",
       "preferred_time": "08:30 AM",
       "notes": "Patient is fasting until 9:00 AM.",
       "status": "pending",
-      "created_at": "2026-12-10T02:01:37.599Z"
+      "created_at": "2026-12-23T02:43:31.320Z"
     },
     {
       "id": "nreq-004",
@@ -2412,11 +2523,11 @@
       "nurse_id": "mock-nurse-id",
       "service_type": "Wound Dressing",
       "reason": "Sterile dressing change for arthroscopic knee incisions",
-      "preferred_date": "2026-12-11",
+      "preferred_date": "2026-12-24",
       "preferred_time": "03:00 PM",
       "notes": "Sterile dressing pack already kept at home.",
       "status": "pending",
-      "created_at": "2026-12-10T03:01:37.599Z"
+      "created_at": "2026-12-23T03:43:31.320Z"
     },
     {
       "id": "nreq-005",
@@ -2424,11 +2535,11 @@
       "nurse_id": "mock-nurse-id",
       "service_type": "Medication Administration",
       "reason": "Post-discharge cardiac medication reconciliation & vitals",
-      "preferred_date": "2026-12-06",
+      "preferred_date": "2026-12-19",
       "preferred_time": "11:00 AM",
       "notes": "Completed smoothly.",
       "status": "completed",
-      "created_at": "2026-12-03T05:01:37.599Z"
+      "created_at": "2026-12-16T05:43:31.320Z"
     }
   ],
   "complaints": [
@@ -2445,8 +2556,8 @@
       "status": "pending",
       "resolution_notes": "",
       "admin_notes": "",
-      "created_at": "2026-12-10T00:01:37.599Z",
-      "updated_at": "2026-12-10T00:01:37.599Z"
+      "created_at": "2026-12-23T00:43:31.320Z",
+      "updated_at": "2026-12-23T00:43:31.320Z"
     },
     {
       "id": "comp-002",
@@ -2461,8 +2572,8 @@
       "status": "pending",
       "resolution_notes": "",
       "admin_notes": "",
-      "created_at": "2026-12-09T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-22T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "comp-003",
@@ -2477,8 +2588,8 @@
       "status": "pending",
       "resolution_notes": "",
       "admin_notes": "",
-      "created_at": "2026-12-08T10:30:00.000Z",
-      "updated_at": "2026-12-08T10:30:00.000Z"
+      "created_at": "2026-12-21T10:30:00.000Z",
+      "updated_at": "2026-12-21T10:30:00.000Z"
     },
     {
       "id": "comp-004",
@@ -2493,8 +2604,8 @@
       "status": "resolved",
       "resolution_notes": "Claim pre-authorization approved with Star Health ID #SH-MED-883921 and synced to patient profile.",
       "admin_notes": "Claim pre-authorization approved with Star Health ID #SH-MED-883921.",
-      "created_at": "2026-12-03T05:01:37.599Z",
-      "updated_at": "2026-12-09T05:01:37.599Z"
+      "created_at": "2026-12-16T05:43:31.320Z",
+      "updated_at": "2026-12-22T05:43:31.320Z"
     },
     {
       "id": "comp-005",
@@ -2509,8 +2620,8 @@
       "status": "resolved",
       "resolution_notes": "Preventive service completed ahead of schedule. Both Wing B elevators are now fully operational.",
       "admin_notes": "Preventive service completed. Both elevators operational.",
-      "created_at": "2026-11-10T05:01:37.599Z",
-      "updated_at": "2026-12-03T05:01:37.599Z"
+      "created_at": "2026-11-23T05:43:31.320Z",
+      "updated_at": "2026-12-16T05:43:31.320Z"
     }
   ],
   "catalog_medicines": [

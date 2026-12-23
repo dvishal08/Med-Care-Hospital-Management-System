@@ -5,6 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { supabase } from '../../lib/supabase';
 import { HeartPulse, Users, Search, Clock, Plus, X, Activity, ClipboardList, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BlurText, ShinyText } from '../../components/reactbits/MedcareModulePrimitives';
 
 const c = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const it = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -145,8 +146,17 @@ const DoctorNurses = () => {
       <motion.div variants={it} className="hero-teal rounded-3xl p-6 md:p-8 text-white">
         <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <p className="text-teal-200 text-sm font-medium mb-1">Ward Care Coordination 🩺</p>
-            <h1 className="text-2xl md:text-3xl font-black mb-1">Nurse Care Management</h1>
+            <p className="text-teal-200 text-sm font-medium mb-1">
+              <ShinyText text="Ward Care Coordination 🩺" speed={3.5} color="#99f6e4" shineColor="#ffffff" />
+            </p>
+            <BlurText
+              text="Nurse Care Management"
+              trigger="load"
+              animateBy="words"
+              delay={45}
+              stepDuration={0.22}
+              className="text-2xl md:text-3xl font-black mb-1 text-white"
+            />
             <p className="text-teal-100 text-xs md:text-sm">Coordinate patient bedside care, monitor vitals, and assign on-duty nurses.</p>
           </div>
           <div className="flex gap-2">

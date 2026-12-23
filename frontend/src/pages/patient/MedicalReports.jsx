@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authStore';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { supabase } from '../../lib/supabase';
+import { ModuleHeader, ThemedSpotlightCard, ModuleReveal, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -300,25 +301,28 @@ const MedicalReports = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Medical Reports</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Access and manage your lab results, imaging, and other documents.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input 
-              type="text" placeholder="Search reports..." 
-              value={search} onChange={e => setSearch(e.target.value)} 
-              className="input-field pl-9 pr-8 py-2 w-48 text-sm" 
-            />
+      <ModuleHeader
+        badge="Diagnostic Records"
+        title="Medical Reports"
+        subtitle="Access and manage your lab results, imaging, and other documents."
+        rightContent={
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input 
+                type="text" placeholder="Search reports..." 
+                value={search} onChange={e => setSearch(e.target.value)} 
+                className="input-field pl-9 pr-8 py-2 w-48 text-sm" 
+              />
+            </div>
+            {role !== 'Family' && (
+              <Magnet padding={30} magnetStrength={2.5}>
+                <button onClick={() => setShowUploadModal(true)} className="btn-primary py-2 text-sm"><Plus size={14} /> Upload Report</button>
+              </Magnet>
+            )}
           </div>
-          {role !== 'Family' && (
-            <button onClick={() => setShowUploadModal(true)} className="btn-primary py-2 text-sm"><Plus size={14} /> Upload Report</button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">

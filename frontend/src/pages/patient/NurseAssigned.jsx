@@ -10,6 +10,7 @@ import {
   Percent, Scale, Ruler, Heart, Plus, X, CalendarClock, Loader2,
   Stethoscope, ListChecks
 } from 'lucide-react';
+import { ModuleHeader, Magnet } from '../../components/reactbits/MedcareModulePrimitives';
 
 const SERVICE_TYPES = [
   'General Care', 'Wound Dressing', 'Medication Administration',
@@ -168,35 +169,37 @@ const NurseAssigned = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Your Clinical Care Team</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">View assigned nurses, vitals history, and book nursing care services.</p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Book Nurse CTA */}
-          <button
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg shadow-violet-500/20 hover:opacity-90 transition-all"
-            style={{ background: 'linear-gradient(135deg, #7c3aed, #0d9488)' }}
-          >
-            <Plus size={16} /> Book a Nurse
-          </button>
-
-          {/* Tab Controls */}
-          <div className="flex bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
-            {[['nurse','Care Team'],['vitals','Vitals'],['requests','My Requests']].map(([tab, label]) => (
-              <button key={tab} onClick={() => setActiveTab(tab)}
-                className={`px-3 py-2 text-xs font-bold rounded-lg transition-all ${
-                  activeTab === tab ? 'bg-white dark:bg-slate-800 text-violet-600 dark:text-violet-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}>
-                {label}{tab === 'requests' && myRequests.length > 0 && <span className="ml-1 bg-violet-500 text-white text-[9px] font-black rounded-full px-1.5 py-0.5">{myRequests.length}</span>}
+      <ModuleHeader
+        badge="Bedside Care & Vitals"
+        title="Your Clinical Care Team"
+        subtitle="View assigned nurses, vitals history, and book nursing care services."
+        rightContent={
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Book Nurse CTA */}
+            <Magnet padding={30} magnetStrength={2.5}>
+              <button
+                onClick={() => setShowModal(true)}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg shadow-violet-500/20 hover:opacity-90 transition-all"
+                style={{ background: 'linear-gradient(135deg, #7c3aed, #0d9488)' }}
+              >
+                <Plus size={16} /> Book a Nurse
               </button>
-            ))}
+            </Magnet>
+
+            {/* Tab Controls */}
+            <div className="flex bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+              {[['nurse','Care Team'],['vitals','Vitals'],['requests','My Requests']].map(([tab, label]) => (
+                <button key={tab} onClick={() => setActiveTab(tab)}
+                  className={`px-3 py-2 text-xs font-bold rounded-lg transition-all ${
+                    activeTab === tab ? 'bg-white dark:bg-slate-800 text-violet-600 dark:text-violet-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}>
+                  {label}{tab === 'requests' && myRequests.length > 0 && <span className="ml-1 bg-violet-500 text-white text-[9px] font-black rounded-full px-1.5 py-0.5">{myRequests.length}</span>}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* ── Book Nurse Modal ── */}
       <AnimatePresence>
