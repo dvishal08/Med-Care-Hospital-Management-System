@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import api from '../lib/axios';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { Send, Search, Stethoscope, MessageCircle, Clock, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -17,6 +17,26 @@ const GRADIENTS = [
 ];
 const getGrad = (id) => GRADIENTS[(id?.charCodeAt(0) || 0) % GRADIENTS.length];
 const initials = (name) => name ? name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : '??';
+
+const buildPartnerMap = (msgs, userId) => {
+  const partnerMap = {};
+  (msgs || []).forEach(m => {
+    if (m.receiver_id === userId && m.sender?.id) partnerMap[m.sender_id] = m.sender;
+    if (m.sender_id === userId && m.receiver?.id) partnerMap[m.receiver_id] = m.receiver;
+  });
+  return partnerMap;
+};
+
+const mergeContacts = (primaryList, extraList, currentUserId) => {
+  const map = new Map();
+  [...(primaryList || []), ...(extraList || [])].forEach(c => {
+    if (!c?.id || c.id === currentUserId) return;
+    if (!map.has(c.id)) {
+      map.set(c.id, c);
+    }
+  });
+  return Array.from(map.values());
+};
 
 const Messages = () => {
   const { user, role } = useAuthStore();
@@ -71,18 +91,21 @@ const Messages = () => {
         
         try {
           const resFam = await api.get('/patient/family-members');
-          familyMembers = (resFam.data.members || []).map(link => {
-            // Normalize: Supabase may return joined profile as array or object
-            const fam = Array.isArray(link.family) ? link.family[0] : link.family;
-            return { ...fam, specialty: 'Family Member' };
-          });
+          familyMembers = (resFam.data.members || [])
+            .map(link => {
+              const fam = Array.isArray(link.family) ? link.family[0] : link.family;
+              return fam?.id ? { ...fam, specialty: 'Family Member' } : null;
+            })
+            .filter(Boolean);
         } catch(e) { console.error('Failed to load family members'); }
 
         // Pre-fetch all messages so getLastMsg works and conversation loads instantly
         const msgs = await fetchAllMessages();
         setAllMessages(msgs);
 
-        const contactList = [...doctors, ...familyMembers];
+        const partnerContacts = Object.values(buildPartnerMap(msgs, user?.id))
+          .map(p => ({ id: p.id, profiles: p }));
+        const contactList = mergeContacts([...doctors, ...familyMembers], partnerContacts, user?.id);
         setContacts(contactList);
         
         if (userIdParam) {
@@ -100,8 +123,9 @@ const Messages = () => {
             .map(link => {
               // Normalize: Supabase may return joined profile as array or object
               const patient = Array.isArray(link.patient) ? link.patient[0] : link.patient;
-              return { ...patient, specialty: 'Patient' };
-            });
+              return patient?.id ? { ...patient, specialty: 'Patient' } : null;
+            })
+            .filter(Boolean);
         } catch(e) { console.error('Failed to load linked patients'); }
         
         const msgs = await fetchAllMessages();
@@ -115,27 +139,26 @@ const Messages = () => {
           setActiveContact(contactList[0]);
         }
       } else {
-        // Doctor: show all patients so doctor can see who messaged them
-        const msgs = await fetchAllMessages();
+        // Doctor: load existing conversation partners AND all registered patients
+        const [patientsRes, msgs] = await Promise.all([
+          api.get('/patients').catch(e => {
+            console.error('Failed to load patients:', e);
+            return { data: { patients: [] } };
+          }),
+          fetchAllMessages()
+        ]);
         setAllMessages(msgs);
-        
-        const senderMap = {};
-        msgs.forEach(m => {
-          if (m.receiver_id === user.id && m.sender) senderMap[m.sender_id] = m.sender;
-          if (m.sender_id === user.id && m.receiver) senderMap[m.receiver_id] = m.receiver;
-        });
 
-        let contactList = Object.values(senderMap).map(p => ({ id: p.id, profiles: p }));
+        const partnerContacts = Object.values(buildPartnerMap(msgs, user?.id))
+          .map(p => ({ id: p.id, profiles: p, specialty: 'Patient' }));
+        const patientContacts = (patientsRes.data?.patients || []).map(p => ({
+          ...p,
+          id: p.id || p.profiles?.id,
+          profiles: p.profiles || p,
+          specialty: p.specialty || 'Patient'
+        }));
 
-        // Fallback: show all patients if no conversations yet
-        if (contactList.length === 0) {
-          console.log('No message senders found, falling back to hardcoded patient...');
-          contactList = [{
-            id: 'b79e95a9-cec1-4384-bdc1-836043e18882',
-            profiles: { id: 'b79e95a9-cec1-4384-bdc1-836043e18882', full_name: 'angath' }
-          }];
-        }
-
+        const contactList = mergeContacts(partnerContacts, patientContacts, user?.id);
         setContacts(contactList);
         
         if (userIdParam) {
@@ -154,8 +177,8 @@ const Messages = () => {
   }, [role, user?.id, fetchAllMessages]);
 
   // ─── Refresh conversation for active contact ───
-  const refreshConversation = useCallback(async () => {
-    const contact = activeContactRef.current;
+  const refreshConversation = useCallback(async (targetContact = null) => {
+    const contact = targetContact || activeContactRef.current;
     if (!contact || !user?.id) return;
 
     const msgs = await fetchAllMessages();
@@ -168,15 +191,11 @@ const Messages = () => {
     );
     setMessages(conv);
 
-    // For Doctor: update contacts list when new patient messages arrive
-    if (role === 'Doctor') {
-      const senderMap = {};
-      msgs.forEach(m => {
-        if (m.receiver_id === user.id && m.sender) senderMap[m.sender_id] = m.sender;
-        if (m.sender_id === user.id && m.receiver) senderMap[m.receiver_id] = m.receiver;
-      });
-      const contactList = Object.values(senderMap).map(p => ({ id: p.id, profiles: p }));
-      if (contactList.length > 0) setContacts(contactList);
+    // Preserve existing contacts and merge any newly discovered conversation partners
+    const partnerContacts = Object.values(buildPartnerMap(msgs, user.id))
+      .map(p => ({ id: p.id, profiles: p, ...(role === 'Doctor' ? { specialty: 'Patient' } : {}) }));
+    if (partnerContacts.length > 0) {
+      setContacts(prev => mergeContacts(prev, partnerContacts, user.id));
     }
   }, [user?.id, role, fetchAllMessages]);
 
@@ -185,15 +204,19 @@ const Messages = () => {
     loadContacts();
   }, [loadContacts]);
 
-  // ─── Load messages when active contact changes ───
+  // ─── Load messages when active contact changes + fallback polling ───
   useEffect(() => {
     if (!activeContact) return;
-    refreshConversation();
-  }, [activeContact]);
+    refreshConversation(activeContact);
+    const poll = setInterval(() => {
+      refreshConversation(activeContact);
+    }, 5000);
+    return () => clearInterval(poll);
+  }, [activeContact, refreshConversation]);
 
-  // ─── Supabase Broadcast Realtime (no RLS needed) ───
+  // ─── Supabase Broadcast Realtime (best-effort; polling still syncs if disabled) ───
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !isSupabaseConfigured) return;
 
     if (channelRef.current) supabase.removeChannel(channelRef.current);
 
@@ -224,16 +247,19 @@ const Messages = () => {
       });
 
     channelRef.current = channel;
-    return () => supabase.removeChannel(channel);
+    return () => {
+      channelRef.current = null;
+      supabase.removeChannel(channel);
+    };
   }, [user?.id, role]);
 
   // ─── Send message ───
   const handleSend = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || !activeContact || sending) return;
-
-    const receiverId = activeContact.id;
     const content = newMessage.trim();
+    const receiverId = activeContact?.id;
+    if (!content || !receiverId || sending) return;
+
     setNewMessage('');
     setSending(true);
 
@@ -249,28 +275,40 @@ const Messages = () => {
 
     try {
       const res = await api.post('/messages', { receiver_id: receiverId, content });
-      const saved = res.data.message || optimistic;
+      const saved = res.data?.message || optimistic;
+      const confirmedMsg = {
+        ...optimistic,
+        ...saved,
+        id: saved.id || optimistic.id,
+        created_at: saved.created_at || optimistic.created_at,
+      };
 
-      // Broadcast to the other user via Supabase Broadcast
-      if (channelRef.current) {
-        await channelRef.current.send({
-          type: 'broadcast',
-          event: 'new-message',
-          payload: {
-            id: saved.id,
-            sender_id: user.id,
-            receiver_id: receiverId,
-            content,
-            created_at: saved.created_at || optimistic.created_at
-          }
-        });
+      setMessages(prev => prev.map(m => m.id === optimistic.id ? confirmedMsg : m));
+      setAllMessages(prev => [...prev.filter(m => m.id !== confirmedMsg.id), confirmedMsg]);
+
+      // Best-effort realtime broadcast (never fail message delivery if broadcast is unavailable)
+      if (isSupabaseConfigured && typeof channelRef.current?.send === 'function') {
+        try {
+          await channelRef.current.send({
+            type: 'broadcast',
+            event: 'new-message',
+            payload: {
+              id: confirmedMsg.id,
+              sender_id: user.id,
+              receiver_id: receiverId,
+              content,
+              created_at: confirmedMsg.created_at
+            }
+          });
+        } catch (broadcastErr) {
+          console.warn('Realtime broadcast warning:', broadcastErr);
+        }
       }
-
-      // Replace optimistic with real message
-      setMessages(prev => prev.map(m => m.id === optimistic.id ? { ...optimistic, id: saved.id } : m));
     } catch (err) {
       console.error('Send error:', err);
-      toast.error('Failed to send message');
+      const errMsg = err.response?.data?.error || 'Failed to send message';
+      toast.error(errMsg);
+      setNewMessage(prev => prev || content);
       setMessages(prev => prev.filter(m => m.id !== optimistic.id));
     } finally {
       setSending(false);
@@ -462,7 +500,6 @@ const Messages = () => {
                 placeholder={`Message ${getContactName(activeContact)}...`}
                 value={newMessage}
                 onChange={e => setNewMessage(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend(e)}
                 className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm text-slate-700 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all"
                 autoFocus
               />

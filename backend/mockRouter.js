@@ -317,10 +317,15 @@ router.get('/messages', mockAuth, (req, res) => {
 });
 
 router.post('/messages', mockAuth, (req, res) => {
+  const { receiver_id, content } = req.body || {};
+  const trimmedContent = typeof content === 'string' ? content.trim() : '';
+  if (!receiver_id || !trimmedContent) {
+    return res.status(400).json({ error: 'receiver_id and non-empty message content are required' });
+  }
   const msg = mockDb.addMessage({
     sender_id: req.user.id,
-    receiver_id: req.body.receiver_id,
-    content: req.body.content
+    receiver_id,
+    content: trimmedContent
   });
   res.status(201).json({ success: true, message: msg });
 });

@@ -19,6 +19,7 @@ if (!isSupabaseConfigured) {
   const noopChannel = {
     on() { return this },
     subscribe() { return this },
+    send() { return Promise.resolve('ok') },
     unsubscribe() { return Promise.resolve('ok') },
   }
   client.channel = () => noopChannel

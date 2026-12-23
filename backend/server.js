@@ -126,6 +126,17 @@ function isUpstreamNetworkError(err) {
   );
 }
 
+function isSchemaMissingError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err.details || '');
+  const code = err.code || '';
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    /could not find the table|relation .* does not exist/i.test(msg)
+  );
+}
+
 const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
 const supabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
@@ -1109,7 +1120,8 @@ app.post('/api/patients/profile', authenticate, requireRole('Patient'), async (r
 // Get messages for current user
 app.get('/api/messages', authenticate, async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const dbClient = isServiceRoleConfigured() ? supabase : getDbClientForToken(req.token);
+    const { data, error } = await dbClient
       .from('messages')
       .select(`
         *,
@@ -1118,9 +1130,16 @@ app.get('/api/messages', authenticate, async (req, res) => {
       `)
       .or(`sender_id.eq.${req.user.id},receiver_id.eq.${req.user.id}`)
       .order('created_at', { ascending: true });
-      
-    if (error) return res.status(400).json({ error: error.message });
-    res.json({ messages: data });
+
+    if (error) {
+      if (isSchemaMissingError(error)) {
+        return res.status(503).json({
+          error: 'Database tables are not initialized. Run backend/supabase_schema.sql in Supabase SQL Editor.'
+        });
+      }
+      return res.status(400).json({ error: error.message });
+    }
+    res.json({ messages: data || [] });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1129,14 +1148,50 @@ app.get('/api/messages', authenticate, async (req, res) => {
 // Send a message
 app.post('/api/messages', authenticate, async (req, res) => {
   try {
-    const { receiver_id, content } = req.body;
-    const { data, error } = await supabase
+    const { receiver_id, content } = req.body || {};
+    const trimmedContent = typeof content === 'string' ? content.trim() : '';
+    if (!receiver_id || !trimmedContent) {
+      return res.status(400).json({ error: 'receiver_id and non-empty message content are required' });
+    }
+
+    const dbClient = isServiceRoleConfigured() ? supabase : getDbClientForToken(req.token);
+
+    // Ensure sender profile exists so foreign key constraint on messages.sender_id succeeds
+    await dbClient
+      .from('profiles')
+      .upsert(
+        {
+          id: req.user.id,
+          email: req.user.email || req.profile?.email || null,
+          full_name: req.profile?.full_name || req.user.user_metadata?.full_name || req.user.email?.split('@')[0] || 'User',
+          role: normalizeRole(req.profile?.role) || 'Patient',
+        },
+        { onConflict: 'id' }
+      );
+
+    const { data, error } = await dbClient
       .from('messages')
-      .insert({ sender_id: req.user.id, receiver_id, content })
-      .select();
-      
-    if (error) return res.status(400).json({ error: error.message });
-    res.status(201).json({ success: true, message: data[0] });
+      .insert({ sender_id: req.user.id, receiver_id, content: trimmedContent })
+      .select(`
+        *,
+        sender:profiles!messages_sender_id_fkey(id, full_name, avatar_url),
+        receiver:profiles!messages_receiver_id_fkey(id, full_name, avatar_url)
+      `);
+
+    if (error) {
+      if (isSchemaMissingError(error)) {
+        return res.status(503).json({
+          error: 'Database tables are not initialized. Run backend/supabase_schema.sql in Supabase SQL Editor.'
+        });
+      }
+      if (error.code === '23503') {
+        return res.status(400).json({ error: 'Recipient profile not found in database.' });
+      }
+      return res.status(400).json({ error: error.message });
+    }
+
+    const created = Array.isArray(data) ? data[0] : data;
+    res.status(201).json({ success: true, message: created });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1149,12 +1204,20 @@ app.post('/api/messages', authenticate, async (req, res) => {
 // Get all patients (for Doctor view in Messages)
 app.get('/api/patients', authenticate, async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const dbClient = isServiceRoleConfigured() ? supabase : getDbClientForToken(req.token);
+    const { data, error } = await dbClient
       .from('profiles')
       .select('id, full_name, avatar_url, email')
       .eq('role', 'Patient');
-    if (error) return res.status(400).json({ error: error.message });
-    res.json({ patients: data.map(p => ({ id: p.id, profiles: p })) });
+    if (error) {
+      if (isSchemaMissingError(error)) {
+        return res.status(503).json({
+          error: 'Database tables are not initialized. Run backend/supabase_schema.sql in Supabase SQL Editor.'
+        });
+      }
+      return res.status(400).json({ error: error.message });
+    }
+    res.json({ patients: (data || []).map(p => ({ id: p.id, profiles: p })) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

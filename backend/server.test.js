@@ -44,6 +44,7 @@ jest.mock('@supabase/supabase-js', () => ({
 }));
 
 const app = require('./server');
+const mockDb = require('./mockDb');
 
 describe('Health & CORS endpoints', () => {
   beforeEach(() => {
@@ -429,5 +430,85 @@ describe('Demo Mock Credentials, Mock Data & Google Gemini AI endpoints', () => 
     const [fetchUrl, fetchInit] = global.fetch.mock.calls[0];
     expect(fetchUrl).toMatch(/generativelanguage\.googleapis\.com/);
     expect(fetchInit.headers['x-goog-api-key']).toBe('AIzaSyTestLiveKeyForUnitTest');
+  });
+
+  it('supports bidirectional Patient <-> Doctor messaging with mock sessions and validates payloads', async () => {
+    const initialMessages = [...mockDb.data.messages];
+    try {
+      const pLogin = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'patient@medcare.com', password: 'Patient@123', role: 'Patient' });
+      const dLogin = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'doctor@medcare.com', password: 'Doctor@123', role: 'Doctor' });
+
+      const pToken = pLogin.body.session.access_token;
+      const dToken = dLogin.body.session.access_token;
+
+      // Patient sends message to Doctor
+      const pSend = await request(app)
+        .post('/api/messages')
+        .set('Authorization', `Bearer ${pToken}`)
+        .send({ receiver_id: 'mock-doctor-id', content: 'Hello Dr. Smith from Jest' });
+      expect(pSend.statusCode).toEqual(201);
+      expect(pSend.body.success).toBe(true);
+      expect(pSend.body.message.sender_id).toBe('mock-patient-id');
+      expect(pSend.body.message.receiver_id).toBe('mock-doctor-id');
+
+      // Doctor reads messages and replies to Patient
+      const dMsgs = await request(app)
+        .get('/api/messages')
+        .set('Authorization', `Bearer ${dToken}`);
+      expect(dMsgs.statusCode).toEqual(200);
+      expect(dMsgs.body.messages.some(m => m.content === 'Hello Dr. Smith from Jest')).toBe(true);
+
+      const dSend = await request(app)
+        .post('/api/messages')
+        .set('Authorization', `Bearer ${dToken}`)
+        .send({ receiver_id: 'mock-patient-id', content: 'Reply to Alex from Jest' });
+      expect(dSend.statusCode).toEqual(201);
+      expect(dSend.body.success).toBe(true);
+
+      const pMsgs = await request(app)
+        .get('/api/messages')
+        .set('Authorization', `Bearer ${pToken}`);
+      expect(pMsgs.statusCode).toEqual(200);
+      expect(pMsgs.body.messages.some(m => m.content === 'Reply to Alex from Jest')).toBe(true);
+
+      // Rejects empty message payload
+      const badSend = await request(app)
+        .post('/api/messages')
+        .set('Authorization', `Bearer ${pToken}`)
+        .send({ receiver_id: 'mock-doctor-id', content: '   ' });
+      expect(badSend.statusCode).toEqual(400);
+    } finally {
+      mockDb.data.messages = initialMessages;
+      mockDb.save();
+    }
+  });
+
+  it('returns clear 503 guidance when Supabase messages table is missing', async () => {
+    mockGetUser.mockResolvedValueOnce({
+      data: { user: { id: 'sb-pat-1', email: 'pat@example.com', user_metadata: { role: 'Patient' } } },
+      error: null,
+    });
+    mockMaybeSingle.mockResolvedValueOnce({
+      data: { id: 'sb-pat-1', email: 'pat@example.com', full_name: 'Pat', role: 'Patient' },
+      error: null,
+    });
+    mockInsert.mockReturnValueOnce({
+      select: jest.fn(() => Promise.resolve({
+        data: null,
+        error: { code: 'PGRST205', message: "Could not find the table 'public.messages' in the schema cache" },
+      })),
+    });
+
+    const res = await request(app)
+      .post('/api/messages')
+      .set('Authorization', 'Bearer real-supabase-jwt')
+      .send({ receiver_id: 'sb-doc-1', content: 'Hello Doctor' });
+
+    expect(res.statusCode).toEqual(503);
+    expect(res.body.error).toMatch(/supabase_schema\.sql/i);
   });
 });
